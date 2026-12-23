@@ -1,0 +1,75 @@
+# 電卓・計算サイト（開発版 v3）
+
+Japanese calculator website, local static build. Brand name 「電卓・計算サイト」 is a
+working title only — **brand and domain are undecided** (owner decides later).
+No ads/trackers/CDNs/fonts, no backend/database/AI.
+Preview deploy (owner-ordered 23 Dec 2026): GitHub repo
+ToolWebsite123/calculator-japanese-website, GitHub Pages preview with
+`<meta name="robots" content="noindex">` on all pages — **remove noindex at
+real domain launch**. Colour identity: deep teal / emerald dark, dark theme
+default (see ../color-plan-2026-12-23.md).
+
+## Run locally (one command)
+
+```sh
+cd ~/workspace/new-tool-sites/calculator/site && python3 -m http.server 8000
+```
+
+Then open http://localhost:8000/ in a browser.
+
+## Tests
+
+```sh
+node tests/engine.test.js
+```
+
+## Files
+
+| File | Why |
+|---|---|
+| `index.html` | 電卓 home — keypad first screen, 税込/税抜 keys, memory, history |
+| `keisanki/index.html` | 計算機 — same engine, own H1/intro, cross-links home |
+| `shohizei/index.html` | 消費税計算 — both directions, 10%/8%/custom rate, rounding choice |
+| `kansu/index.html` | 関数電卓 — sin/cos/tan DEG/RAD, log, ln, √, x², xʸ, π, e, n! |
+| `nissu/index.html` | 日数計算 — diff, inclusive, weeks+days, 土日を除く (not holiday-aware) |
+| `percent/index.html` | パーセント計算 — 何% / BのA% / 増減率, formula shown |
+| `nenrei/index.html` | 年齢計算 — 満年齢, days lived, next birthday (Feb 29 → Mar 1 rule stated) |
+| `waribiki/index.html` | 割引計算 — %オフ and 割引き |
+| `assets/engine.js` | Exact rational arithmetic + safe parser (no eval), tool math; Node-exportable for tests |
+| `assets/app.js` | UI: calculator, history (localStorage), dark mode, keyboard, form tools |
+| `assets/style.css` | Shared mobile-first styles, system fonts, light/dark themes |
+| `tests/engine.test.js` | Node unit tests for engine/tool formulas (75 tests) |
+| `manifest.webmanifest` | PWA manifest (name, icon, theme) |
+| `sw.js` | Service worker: offline cache of the 8 pages + assets |
+| `assets/icon.svg` | Original calculator icon (SVG) |
+
+## v2 features (gap pass, 23 Dec 2026)
+
+- Calculator: live 途中結果 preview, 式を表示/大きい表示/分数表示/自動読み上げ toggles
+  (persisted), 00 key, Ans key, exact fraction line (1÷3 → 分数：1/3), 税込/税抜 keys
+  with 10%/8% + 端数処理 （切り捨て/四捨五入/切り上げ, persisted, shown in history label),
+  paste normalization (full-width digits, commas, 円, 税込/税抜 suffix), share link
+  (?expr=), 読み上げ (speechSynthesis ja-JP), short %/memory/keyboard help lines.
+- History: memo per entry (persisted, in TXT/CSV export), 式を読み込む / 答えを追加
+  (append without wiping current expression) / コピー / 答えだけコピー, 答えの合計,
+  undo for delete/clear, copy-all-as-text. Cap 200, localStorage only.
+- 消費税計算: multi-item mode (per-row 税抜 amount + 10%/8%, mixed-rate subtotals,
+  tax per rate group with rounding, grand total), PAA formula line (×1.1 / ÷1.1),
+  copy-result buttons.
+- パーセント計算: added 元の数 (reverse percent) mode; 増減率 kept; formula +
+  substitution shown; copy-result button. Copy-result also on 日数/年齢/割引/関数.
+- PWA: manifest + icon + service worker. **Needs https or localhost to activate**
+  (service workers do not run from file://); install prompt not verified.
+- 日数計算 stays 土日を除く only — NOT holiday-aware (no verified holiday data source).
+
+## Not done yet
+
+- SEO content + keyword grouping/clustering (owner: at content-writing time)
+- Domain purchase / brand name decision
+- Real domain launch (remove preview noindex then), Search Console, sitemap,
+  legal pages (privacy/terms/contact)
+- Real-device (physical phone) test — **not verified**; headless Chrome desktop
+  1280px + mobile 375px sweep done 23 Dec 2026 (29/29 checks, screenshots in
+  ../screenshots-v2/). Clipboard contents not verified (headless read blocked);
+  speech output not verified (API present only); PWA install not verified.
+- Later pages from plan: 時間計算, ガソリン代 計算, 時給計算, 体脂肪率 計算, 割り勘計算 (volume not verified)

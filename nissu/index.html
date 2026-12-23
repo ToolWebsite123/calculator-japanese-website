@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日数計算｜電卓・計算サイト</title>
+<meta name="description" content="2つの日付の間の日数を計算します。両端を含む日数、土日を除く日数も表示します。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b2e2e">
+<meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
+<script>try{var t=localStorage.getItem('dentaku-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+</head>
+<body>
+<header class="site">
+  <div class="header-in">
+    <a class="brand" href="../">電卓・計算サイト</a>
+    <button class="theme-btn" type="button">ダーク</button>
+  </div>
+  <nav class="tools" aria-label="計算ツール">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/" aria-current="page">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>日数計算</h1>
+  <p class="lead">開始日から終了日までの日数を計算します。</p>
+  <section class="tool" data-tool="nissu">
+    <div class="field-row">
+      <div class="field"><label for="start">開始日</label><input id="start" type="date"></div>
+      <div class="field"><label for="end">終了日</label><input id="end" type="date"></div>
+    </div>
+    <div class="answer" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+    <ul class="result-rows"></ul>
+    <button type="button" class="tool-btn" data-copy-answer>結果をコピー</button>
+    <p class="formula">「土日を除く日数」は土曜日と日曜日だけを除いた数です（祝日は除いていません）。</p>
+  </section>
+
+</main>
+<footer class="site">
+  <nav aria-label="フッター">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/" aria-current="page">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+  </nav>
+  <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
+</footer>
+<script src="../assets/engine.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

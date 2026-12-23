@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割引計算｜電卓・計算サイト</title>
+<meta name="description" content="%オフ・割引き後の金額と、安くなる金額を計算します。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b2e2e">
+<meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
+<script>try{var t=localStorage.getItem('dentaku-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+</head>
+<body>
+<header class="site">
+  <div class="header-in">
+    <a class="brand" href="../">電卓・計算サイト</a>
+    <button class="theme-btn" type="button">ダーク</button>
+  </div>
+  <nav class="tools" aria-label="計算ツール">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/" aria-current="page">割引計算</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>割引計算</h1>
+  <p class="lead">「○%オフ」「○割引き」後の金額を計算します。</p>
+  <section class="tool" data-tool="waribiki">
+    <div class="mode-tabs" role="group" aria-label="割引の種類">
+      <button type="button" data-type="percent" aria-pressed="true">%オフ</button>
+      <button type="button" data-type="wari" aria-pressed="false">割引き</button>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="price">元の金額（円）</label><input id="price" type="number" inputmode="decimal" min="0" value="3000"></div>
+      <div class="field"><label for="value" id="value-label">何%オフ</label><input id="value" type="number" inputmode="decimal" min="0" value="20"></div>
+    </div>
+    <div class="answer" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+    <ul class="result-rows"></ul>
+    <button type="button" class="tool-btn" data-copy-answer>結果をコピー</button>
+    <p class="formula">計算式：割引後＝元の金額×（1−割引率）。1割＝10%です。</p>
+  </section>
+
+</main>
+<footer class="site">
+  <nav aria-label="フッター">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/" aria-current="page">割引計算</a>
+  </nav>
+  <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
+</footer>
+<script src="../assets/engine.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

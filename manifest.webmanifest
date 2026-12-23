@@ -1,0 +1,13 @@
+{
+  "name": "電卓・計算サイト",
+  "short_name": "電卓",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b2e2e",
+  "theme_color": "#0b2e2e",
+  "icons": [
+    { "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

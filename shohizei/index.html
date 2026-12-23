@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>消費税計算｜電卓・計算サイト</title>
+<meta name="description" content="税抜金額から税込金額、税込金額から税抜金額と消費税額を計算します。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0b2e2e">
+<meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
+<script>try{var t=localStorage.getItem('dentaku-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+</head>
+<body>
+<header class="site">
+  <div class="header-in">
+    <a class="brand" href="../">電卓・計算サイト</a>
+    <button class="theme-btn" type="button">ダーク</button>
+  </div>
+  <nav class="tools" aria-label="計算ツール">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/" aria-current="page">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>消費税計算</h1>
+  <p class="lead">税込・税抜の両方向、税率と端数処理を選んで計算できます。</p>
+  <section class="tool" data-tool="shohizei">
+    <div class="mode-tabs" role="group" aria-label="計算の向き">
+      <button type="button" data-direction="in" aria-pressed="true">税抜 → 税込</button>
+      <button type="button" data-direction="out" aria-pressed="false">税込 → 税抜</button>
+    </div>
+    <div class="field">
+      <label for="amount">金額（円）</label>
+      <input id="amount" type="number" inputmode="decimal" min="0" value="1980">
+    </div>
+    <div class="field">
+      <label>消費税率</label>
+      <div class="mode-tabs" role="group" aria-label="消費税率" style="margin-bottom:0">
+        <button type="button" data-rate="10" aria-pressed="true">10%</button>
+        <button type="button" data-rate="8" aria-pressed="false">8%（軽減税率）</button>
+        <button type="button" data-rate="custom" aria-pressed="false">その他</button>
+      </div>
+    </div>
+    <div class="field" id="custom-rate-field" style="display:none">
+      <label for="custom-rate">税率（%）</label>
+      <input id="custom-rate" type="number" inputmode="decimal" min="0" step="0.1" placeholder="例：5">
+    </div>
+    <div class="field">
+      <label for="rounding">消費税額の端数処理</label>
+      <select id="rounding">
+        <option value="floor">切り捨て</option>
+        <option value="round">四捨五入</option>
+        <option value="ceil">切り上げ</option>
+      </select>
+    </div>
+    <div class="answer" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+    <ul class="result-rows"></ul>
+    <p class="formula">計算式：税込＝税抜×1.1（10%）／税抜×1.08（8%）。1.1を掛けるのは、税抜金額に消費税10%分（×0.1）を足すためです。税抜＝税込÷1.1（10%）／税込÷1.08（8%）。消費税額＝税込−税抜です。</p>
+    <button type="button" class="tool-btn" data-copy-answer>結果をコピー</button>
+  </section>
+  <section class="tool" data-tool="shohizei-items" style="margin-top:16px">
+    <h2 class="tool-h">複数の品目をまとめて計算</h2>
+    <p class="lead">税抜金額と税率（10%／8%）を品目ごとに入力すると、税率ごとの小計・消費税額と合計を出します。</p>
+    <div id="item-rows"></div>
+    <button type="button" class="tool-btn" id="add-item">品目を追加</button>
+    <div class="field" style="margin-top:12px">
+      <label for="items-rounding">消費税額の端数処理（税率ごとに1回）</label>
+      <select id="items-rounding">
+        <option value="floor">切り捨て</option>
+        <option value="round">四捨五入</option>
+        <option value="ceil">切り上げ</option>
+      </select>
+    </div>
+    <div class="answer" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+    <ul class="result-rows"></ul>
+    <button type="button" class="tool-btn" data-copy-items>合計をコピー</button>
+  </section>
+</main>
+<footer class="site">
+  <nav aria-label="フッター">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/" aria-current="page">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+  </nav>
+  <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
+</footer>
+<script src="../assets/engine.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>
