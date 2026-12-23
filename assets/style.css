@@ -179,3 +179,38 @@ footer.site a{color:var(--muted)}
   .item-row{grid-template-columns:1fr 1fr}
   .item-row .item-name{grid-column:span 2}
 }
+
+/* Mobile first-screen fit (<=480px): compact header/nav, lead hidden,
+   setting toggles moved below the keypad so the full keypad incl. the
+   wide equals key fits the first screen. Keys stay >=48px (memory row
+   40px as before). Desktop layout unchanged. */
+@media (max-width:480px){
+  .header-in{padding:6px 12px}
+  .brand{font-size:15px}
+  .theme-btn{padding:3px 10px;font-size:12.5px}
+  nav.tools{padding:0 12px 6px;gap:4px}
+  nav.tools a{padding:3px 8px;font-size:12.5px}
+  h1{font-size:19px;margin:8px 0 6px}
+  .lead{display:none}
+  .calc{display:flex;flex-direction:column;padding:10px}
+  .display{order:0;min-height:64px;padding:6px 10px}
+  .calc-tools{order:1;margin:8px 0 6px;font-size:12.5px;gap:5px}
+  .seg button{padding:4px 9px;font-size:12.5px}
+  .copy-btn{margin-left:0;padding:4px 10px;font-size:12.5px}
+  .toggle-btn,.tool-btn{padding:4px 10px;font-size:12.5px}
+  .keypad{order:2}
+  .calc-settings{order:3;margin:8px 0 0}
+  .key-legend{order:4}
+  .result{font-size:30px}
+}
+/* Short phones (e.g. 375x667): squeeze further so equals still fits. */
+@media (max-width:480px) and (max-height:700px){
+  h1{display:none}
+  .wrap{padding-top:8px}
+  .display{min-height:56px}
+  .expr{font-size:13px;min-height:18px}
+  .preview{font-size:12px;min-height:16px}
+  .result{font-size:28px}
+  .calc-tools .label{display:none}
+  .calc-tools{margin:6px 0 5px}
+}
