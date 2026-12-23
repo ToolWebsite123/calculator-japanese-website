@@ -1,4 +1,4 @@
-# 電卓・計算サイト（開発版 v6）
+# 電卓・計算サイト（開発版 v7）
 
 Japanese calculator website, local static build. Brand name 「電卓・計算サイト」 is a
 working title only — **brand and domain are undecided** (owner decides later).
@@ -6,7 +6,7 @@ No ads/trackers/CDNs/fonts, no backend/database/AI.
 Preview deploy (owner-ordered 23 Dec 2026): GitHub repo
 ToolWebsite123/calculator-japanese-website, GitHub Pages preview with
 `<meta name="robots" content="noindex">` on all pages — **remove noindex at
-real domain launch**. Colour identity: deep blue-teal / emerald dark (blue+green bridge, see colour plan research), dark theme
+real domain launch**. v7 (23 Dec 2026): full visual redesign — hero illustration (assets/hero.webp, original generated), gradient/glass header, premium key depth + display glow, per-tool hero bands with SVG icons + accent colours, 14 tool cards, unique-features + 3-step sections, micro-animations (reduced-motion respected). Colour identity: deep blue-teal / emerald dark (blue+green bridge, see colour plan research), dark theme
 default (see ../color-plan-2026-12-23.md).
 
 ## Run locally (one command)

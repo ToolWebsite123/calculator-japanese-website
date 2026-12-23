@@ -16,7 +16,7 @@
 <body>
 <header class="site">
   <div class="header-in">
-    <a class="brand" href="./">電卓・計算サイト</a>
+    <a class="brand" href="./"><span class="logo-mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="3"/><path d="M9 16.5h6M9 12.8h.01M12 12.8h.01M15 12.8h.01"/></svg></span><span>電卓・計算サイト</span></a>
     <button class="theme-btn" type="button">ダーク</button>
   </div>
   <nav class="tools" aria-label="計算ツール">
@@ -37,8 +37,17 @@
   </nav>
 </header>
 <main class="wrap">
-  <h1>電卓</h1>
-  <p class="lead">アプリ不要。開いてすぐ計算できます。税込・税抜キーと履歴付きです。</p>
+  <section class="hero">
+    <div class="hero-text">
+      <p class="hero-eyebrow">無料・登録不要・アプリ不要</p>
+      <h1>電卓</h1>
+      <p class="lead">開いてすぐ計算。正確な答え、税込・税抜キー、履歴メモまで。</p>
+      <ul class="hero-chips">
+        <li>正確な答え</li><li>税込・税抜キー</li><li>履歴メモ</li><li>音声入力</li><li>漢数字表示</li>
+      </ul>
+    </div>
+    <img class="hero-img" src="assets/hero.webp" width="1600" height="761" alt="電卓と円貨・パーセント・時計のイラスト" fetchpriority="high">
+  </section>
   <section class="calc" data-mode="basic" aria-label="電卓">
     <div class="display" aria-live="polite">
       <div class="expr"></div>
@@ -86,6 +95,42 @@
     <p class="key-legend">%キーは前の数に対する割合です。例：200＋10%＝220、200−10%＝180、200×10%＝20。</p>
     <p class="key-legend">M+＝メモリーに足す ／ M−＝メモリーから引く ／ MR＝メモリーを呼び出す ／ MC＝メモリーを消す ／ Ans＝前の答え</p>
     <p class="key-legend">キーボード：数字と + − * / ( ) %、Enter＝計算、Backspace＝1文字消す、Esc＝すべて消す。式の貼り付け（全角の数字や「1,980円」など）にも対応します。</p>
+  </section>
+  <section class="home-section" aria-label="計算ツール一覧">
+    <h2 class="section-title">計算ツール</h2>
+    <div class="tool-grid">
+      <a class="tool-card" href="./" style="--a1:#0ea47a;--a2:#61d095"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2.5"/><line x1="8.5" y1="7.5" x2="15.5" y2="7.5"/><path d="M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 15.5h.01M12 15.5h.01M15.5 15.5h.01"/></svg></span><span class="tool-card-name">電卓</span><span class="tool-card-desc">税込・税抜キーと履歴付きの基本電卓</span></a>
+      <a class="tool-card" href="keisanki/" style="--a1:#0e7490;--a2:#22d3ee"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14"/><circle cx="9" cy="5" r="1.6"/><circle cx="15" cy="12" r="1.6"/><circle cx="8" cy="19" r="1.6"/></svg></span><span class="tool-card-name">計算機</span><span class="tool-card-desc">式をそのまま入れて正確に計算</span></a>
+      <a class="tool-card" href="shohizei/" style="--a1:#b45309;--a2:#f59e0b"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h12v18l-2-1.4-2 1.4-2-1.4L10 21l-2-1.4L6 21z"/><path d="M9 8h6M9 12h6"/></svg></span><span class="tool-card-name">消費税計算</span><span class="tool-card-desc">税込・税抜と複数商品の合計</span></a>
+      <a class="tool-card" href="kansu/" style="--a1:#6d28d9;--a2:#a78bfa"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 4H8l6 8-6 8h9"/></svg></span><span class="tool-card-name">関数電卓</span><span class="tool-card-desc">三角関数・対数・累乗まで</span></a>
+      <a class="tool-card" href="nissu/" style="--a1:#0369a1;--a2:#38bdf8"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5.5" width="16" height="15" rx="2"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><span class="tool-card-name">日数計算</span><span class="tool-card-desc">2つの日付の間隔と土日除く日数</span></a>
+      <a class="tool-card" href="percent/" style="--a1:#be185d;--a2:#f472b6"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 5L6 19"/><circle cx="7.5" cy="7.5" r="2.6"/><circle cx="16.5" cy="16.5" r="2.6"/></svg></span><span class="tool-card-name">パーセント計算</span><span class="tool-card-desc">割合・増減率・元の数を逆算</span></a>
+      <a class="tool-card" href="nenrei/" style="--a1:#c2410c;--a2:#fb923c"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16M5.5 20v-5.5h13V20"/><path d="M12 14.5v-3"/><circle cx="12" cy="8.5" r="1.8"/></svg></span><span class="tool-card-name">年齢計算</span><span class="tool-card-desc">満年齢と学年・入学卒業年</span></a>
+      <a class="tool-card" href="waribiki/" style="--a1:#15803d;--a2:#4ade80"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 12.5v-9h9L20.5 11.5a2 2 0 0 1 0 2.8l-6.2 6.2a2 2 0 0 1-2.8 0z"/><circle cx="8" cy="8" r="1.6"/></svg></span><span class="tool-card-name">割引計算</span><span class="tool-card-desc">○%オフと○割引きの値段</span></a>
+      <a class="tool-card" href="jikan/" style="--a1:#0f766e;--a2:#2dd4bf"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3.2 2"/></svg></span><span class="tool-card-name">時間計算</span><span class="tool-card-desc">時間の足し算・引き算と勤務時間</span></a>
+      <a class="tool-card" href="gasoline/" style="--a1:#a16207;--a2:#facc15"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15"/><path d="M3.5 21h13"/><path d="M15 9.5l3 3v5a1.8 1.8 0 0 0 3.6 0V9.8L19 7"/><rect x="7.5" y="7" width="5" height="4" rx="1"/></svg></span><span class="tool-card-name">ガソリン代計算</span><span class="tool-card-desc">距離と燃費から燃料代を計算</span></a>
+      <a class="tool-card" href="jikyu/" style="--a1:#1d4ed8;--a2:#60a5fa"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M9 6v3l2 1.4"/><path d="M14.5 14.5a5.5 5.5 0 1 0 5 5"/></svg></span><span class="tool-card-name">時給計算</span><span class="tool-card-desc">時給と時間から給与を計算</span></a>
+      <a class="tool-card" href="taishibou/" style="--a1:#dc2626;--a2:#f87171"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5S4 15.5 4 9.8A4.6 4.6 0 0 1 12 7a4.6 4.6 0 0 1 8 2.8c0 5.7-8 10.7-8 10.7z"/><path d="M6.5 12h3l1.5-2.5 2 4 1.5-1.5h3"/></svg></span><span class="tool-card-name">体脂肪率計算</span><span class="tool-card-desc">体脂肪率の推定値とBMI</span></a>
+      <a class="tool-card" href="warikan/" style="--a1:#7c3aed;--a2:#c084fc"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 20c.6-3.2 2.8-5 5.5-5s4.9 1.8 5.5 5"/><circle cx="17" cy="9.5" r="2.6"/><path d="M16 15.2c2.3.2 4 1.9 4.5 4.8"/></svg></span><span class="tool-card-name">割り勘計算</span><span class="tool-card-desc">端数をそろえて1人分を計算</span></a>
+      <a class="tool-card" href="otsuri/" style="--a1:#047857;--a2:#34d399"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><path d="M9 11v6M7 12.2c.5-.7 3.5-.7 4 0M7 15.8c.5.7 3.5.7 4 0"/><path d="M14.5 5.5A5.5 5.5 0 1 1 18.5 12"/></svg></span><span class="tool-card-name">お釣り計算</span><span class="tool-card-desc">お釣りと硬貨・札の内訳</span></a>
+    </div>
+  </section>
+  <section class="home-section" aria-label="便利な機能">
+    <h2 class="section-title">このサイトだけの便利機能</h2>
+    <div class="feature-grid">
+      <div class="feature-card" style="--a1:#b45309;--a2:#f59e0b"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5h14M12 5v14M7 12h10M8 19h8"/></svg></span><h3>漢数字・領収書コピー</h3><p>答えを漢数字・大字で表示。「金〇〇円也」もワンタップでコピー。</p></div>
+      <div class="feature-card" style="--a1:#047857;--a2:#34d399"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="14" r="5.5"/><path d="M9 11v6M7 12.2c.5-.7 3.5-.7 4 0M7 15.8c.5.7 3.5.7 4 0"/><path d="M14.5 5.5A5.5 5.5 0 1 1 18.5 12"/></svg></span><h3>お釣りの内訳</h3><p>札と硬貨を最少枚数で表示。声かけ文もコピーできます。</p></div>
+      <div class="feature-card" style="--a1:#0e7490;--a2:#22d3ee"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></span><h3>音声入力・読み上げ</h3><p>声で式を入力、答えを読み上げ。手が離せないときも便利。</p></div>
+      <div class="feature-card" style="--a1:#6d28d9;--a2:#a78bfa"><span class="tool-card-icon"><svg class="tool-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="17.5" cy="17.5" r="3.2"/><path d="M20 20l1.8 1.8"/></svg></span><h3>履歴メモ＆検索</h3><p>計算にメモを付けて保存。あとから検索してすぐ再利用。</p></div>
+    </div>
+  </section>
+  <section class="home-section" aria-label="使い方">
+    <h2 class="section-title">使い方は3ステップ</h2>
+    <ol class="steps">
+      <li><span class="step-num">1</span><h3>数字を入れる</h3><p>キー・キーボード・貼り付け・音声、どれでもOK。</p></li>
+      <li><span class="step-num">2</span><h3>正確な答え</h3><p>0.1＋0.2＝0.3。小数の誤差なく計算します。</p></li>
+      <li><span class="step-num">3</span><h3>コピー・保存</h3><p>結果コピー、履歴メモ、結果カード画像で共有。</p></li>
+    </ol>
   </section>
   <section class="history" aria-label="計算履歴">
     <h2>計算履歴</h2>

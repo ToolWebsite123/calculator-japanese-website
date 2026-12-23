@@ -235,3 +235,179 @@ footer.site a{color:var(--muted)}
   border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
 .history-count{font-size:13px;color:var(--muted)}
 .tool-btn[disabled]{opacity:.55;cursor:not-allowed}
+
+/* ===== v7 full visual redesign: hero, glass, gradients, tool cards =====
+   Owner feedback 23 Dec: structure boring, no images. Teal/emerald identity
+   kept, brighter and alive. Functionality untouched. */
+:root{--grad-a:#0b6b6b;--grad-b:#0ea47a;--glow:rgba(14,164,122,.35);
+  --card-shadow:0 10px 30px rgba(11,80,80,.16),0 2px 6px rgba(11,80,80,.10)}
+html[data-theme="dark"]{--grad-a:#0e5a63;--grad-b:#1fae7d;--glow:rgba(97,208,149,.45);
+  --card-shadow:0 14px 36px rgba(0,0,0,.5),0 2px 8px rgba(0,0,0,.4)}
+body{background:
+  radial-gradient(900px 480px at 85% -80px,var(--glow),transparent 60%),
+  radial-gradient(700px 420px at -120px 320px,var(--glow),transparent 55%),
+  var(--bg);background-attachment:fixed}
+.wrap{max-width:920px}
+.calc,.tool,.history{max-width:720px;margin-left:auto;margin-right:auto}
+.history{margin-top:16px}
+header.site{background:color-mix(in srgb,var(--surface) 82%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:2px solid transparent;
+  border-image:linear-gradient(90deg,var(--grad-a),var(--grad-b),transparent) 1}
+.header-in,nav.tools{max-width:920px}
+.brand{display:inline-flex;align-items:center;gap:9px;font-size:18px;letter-spacing:.02em}
+.logo-mark{display:inline-flex;width:34px;height:34px;border-radius:10px;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--grad-a),var(--grad-b));color:#fff;
+  box-shadow:0 6px 16px var(--glow)}
+.logo-mark svg{width:21px;height:21px}
+.theme-btn{box-shadow:var(--shadow);transition:transform .15s}
+.theme-btn:hover{transform:translateY(-1px)}
+nav.tools a{transition:transform .15s,box-shadow .15s}
+nav.tools a:hover{transform:translateY(-1.5px);box-shadow:0 6px 14px var(--glow)}
+nav.tools a[aria-current="page"]{background:linear-gradient(120deg,var(--grad-a),var(--grad-b));color:#fff;
+  border-color:transparent;box-shadow:0 6px 16px var(--glow)}
+html[data-theme="dark"] nav.tools a[aria-current="page"]{color:#06231f;font-weight:700}
+
+/* Hero (home) */
+.hero{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:center;
+  margin:18px auto 16px;max-width:920px;padding:22px;border-radius:24px;color:#eafff5;
+  background:linear-gradient(125deg,#07272c 0%,#0a3d42 45%,#0e6b5c 100%);
+  box-shadow:0 22px 48px rgba(4,40,40,.45);overflow:hidden;position:relative;
+  animation:rise .55s ease both}
+.hero::after{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(420px 220px at 90% 0%,rgba(97,208,149,.4),transparent 60%)}
+.hero-text{position:relative;z-index:1}
+.hero-eyebrow{margin:0 0 6px;font-size:13px;font-weight:700;letter-spacing:.14em;color:#8fe6c3}
+.hero h1{margin:0;font-size:44px;line-height:1.12;color:#fff}
+.hero .lead{color:#c9efe2;font-size:16px;margin:10px 0 14px}
+.hero-chips{list-style:none;display:flex;flex-wrap:wrap;gap:7px;margin:0;padding:0}
+.hero-chips li{font-size:13px;font-weight:600;color:#eafff5;padding:5px 12px;border-radius:999px;
+  background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.35);backdrop-filter:blur(4px)}
+.hero-img{width:100%;height:auto;border-radius:18px;display:block;position:relative;z-index:1;
+  box-shadow:0 18px 40px rgba(0,0,0,.45)}
+
+/* Page hero band (tool pages) */
+.page-hero{display:flex;gap:16px;align-items:center;max-width:720px;margin:18px auto 14px;
+  padding:18px 20px;border-radius:20px;color:#fff;position:relative;overflow:hidden;
+  background:linear-gradient(125deg,var(--a1),var(--a2));box-shadow:0 16px 36px rgba(4,40,40,.35);
+  animation:rise .5s ease both}
+.page-hero::after{content:"";position:absolute;right:-40px;top:-60px;width:190px;height:190px;
+  border-radius:50%;background:rgba(255,255,255,.16)}
+.page-hero-icon{display:inline-flex;width:58px;height:58px;flex:0 0 auto;border-radius:17px;
+  align-items:center;justify-content:center;background:rgba(255,255,255,.2);
+  border:1px solid rgba(255,255,255,.45);color:#fff;position:relative;z-index:1}
+.page-hero-icon .tool-icon{width:32px;height:32px}
+.page-hero h1{margin:0;color:#fff;font-size:27px;position:relative;z-index:1}
+.page-hero .lead{margin:3px 0 0;color:rgba(255,255,255,.92);position:relative;z-index:1}
+
+/* Premium calculator / tool cards */
+.calc,.tool,.history{border-radius:22px;box-shadow:var(--card-shadow);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--surface) 88%,var(--grad-b) 12%),var(--surface));
+  animation:rise .5s ease both}
+.display{border-radius:16px;border:1.5px solid var(--border);
+  background:linear-gradient(160deg,var(--display-bg),color-mix(in srgb,var(--display-bg) 70%,var(--grad-b) 30%));
+  box-shadow:inset 0 2px 14px rgba(0,0,0,.25),0 0 0 3px color-mix(in srgb,var(--grad-b) 18%,transparent)}
+.result{text-shadow:0 0 22px var(--glow)}
+.keypad button{border-radius:14px;border:1px solid color-mix(in srgb,var(--border) 70%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--key) 82%,#ffffff 18%),var(--key));
+  box-shadow:0 4px 0 color-mix(in srgb,var(--border) 65%,#000 35%),0 8px 16px rgba(0,0,0,.18);
+  transition:transform .08s,box-shadow .08s,filter .15s}
+.keypad button:hover{filter:brightness(1.07)}
+.keypad button:active{transform:translateY(3px);
+  box-shadow:0 1px 0 color-mix(in srgb,var(--border) 65%,#000 35%),0 3px 8px rgba(0,0,0,.2)}
+.keypad button.op{background:linear-gradient(180deg,color-mix(in srgb,var(--key-op) 78%,#ffffff 22%),var(--key-op))}
+.keypad button.eq{background:linear-gradient(135deg,var(--grad-b),#3ecf8e 55%,var(--grad-a));
+  color:#fff;border-color:transparent;box-shadow:0 5px 0 #075e46,0 12px 26px var(--glow)}
+html[data-theme="dark"] .keypad button.eq{color:#06231f}
+.keypad button.eq:active{box-shadow:0 1px 0 #075e46,0 5px 14px var(--glow)}
+.answer{border-radius:16px;border:1.5px solid var(--border);
+  background:linear-gradient(160deg,var(--display-bg),color-mix(in srgb,var(--display-bg) 72%,var(--grad-b) 28%));
+  box-shadow:inset 0 2px 12px rgba(0,0,0,.2)}
+.answer .main{text-shadow:0 0 18px var(--glow)}
+.mode-tabs button,.toggle-btn,.tool-btn,.copy-btn,.history-actions button,.history-search button{
+  transition:transform .15s,box-shadow .15s}
+.mode-tabs button:hover,.toggle-btn:hover,.tool-btn:hover,.copy-btn:hover{transform:translateY(-1px)}
+.mode-tabs button[aria-pressed="true"],.toggle-btn[aria-pressed="true"]{
+  background:linear-gradient(120deg,var(--grad-a),var(--grad-b));color:#fff;border-color:transparent;
+  box-shadow:0 6px 16px var(--glow)}
+html[data-theme="dark"] .mode-tabs button[aria-pressed="true"],
+html[data-theme="dark"] .toggle-btn[aria-pressed="true"]{color:#06231f;font-weight:700}
+.field input,.field select,.item-row input,.item-row select,.memo-input,.history-search input{
+  border-radius:12px;transition:box-shadow .15s,border-color .15s}
+.field input:focus,.field select:focus,.history-search input:focus{
+  border-color:var(--grad-b);box-shadow:0 0 0 3px var(--glow);outline:none}
+.history li.hist-item{border-radius:12px;padding:10px 8px}
+.history li.hist-item:hover{background:color-mix(in srgb,var(--surface) 80%,var(--grad-b) 20%)}
+
+/* Home sections: tool grid, features, steps */
+.home-section{max-width:920px;margin:30px auto 0;animation:rise .55s ease both}
+.section-title{font-size:22px;margin:0 0 14px;display:flex;align-items:center;gap:10px}
+.section-title::after{content:"";flex:1;height:3px;border-radius:3px;
+  background:linear-gradient(90deg,var(--grad-b),transparent)}
+.tool-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(196px,1fr));gap:13px}
+.tool-card{display:flex;flex-direction:column;gap:5px;padding:17px;border-radius:19px;text-decoration:none;
+  color:var(--text);position:relative;overflow:hidden;border:1px solid var(--border);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 86%,var(--a2) 14%),var(--surface));
+  box-shadow:var(--card-shadow);transition:transform .18s,box-shadow .18s}
+.tool-card::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;
+  background:linear-gradient(90deg,var(--a1),var(--a2))}
+.tool-card:hover{transform:translateY(-4px);box-shadow:0 18px 38px rgba(4,40,40,.3)}
+.tool-card-icon{display:inline-flex;width:48px;height:48px;border-radius:15px;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--a1),var(--a2));color:#fff;box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.tool-card-icon .tool-icon{width:27px;height:27px}
+.tool-card-name{font-weight:700;font-size:16.5px;margin-top:4px}
+.tool-card-desc{font-size:13.5px;color:var(--muted);line-height:1.5}
+.feature-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px}
+.feature-card{padding:18px;border-radius:19px;border:1px solid var(--border);box-shadow:var(--card-shadow);
+  background:linear-gradient(165deg,color-mix(in srgb,var(--surface) 84%,var(--a2) 16%),var(--surface));
+  transition:transform .18s}
+.feature-card:hover{transform:translateY(-4px)}
+.feature-card h3{margin:10px 0 5px;font-size:16px}
+.feature-card p{margin:0;font-size:13.5px;color:var(--muted)}
+.steps{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:13px;margin:0;padding:0}
+.steps li{padding:18px;border-radius:19px;border:1px solid var(--border);box-shadow:var(--card-shadow);
+  background:var(--surface)}
+.step-num{display:inline-flex;width:38px;height:38px;border-radius:50%;align-items:center;justify-content:center;
+  font-weight:800;font-size:17px;color:#fff;background:linear-gradient(135deg,var(--grad-a),var(--grad-b));
+  box-shadow:0 8px 18px var(--glow)}
+.steps h3{margin:10px 0 5px;font-size:16px}
+.steps p{margin:0;font-size:13.5px;color:var(--muted)}
+footer.site{background:linear-gradient(180deg,transparent,color-mix(in srgb,var(--surface) 75%,var(--grad-b) 25%))}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* Mobile: compact hero, tools/settings below keypad so equals stays
+   on the first screen (measured 375x812 / 375x667). */
+@media (max-width:680px){
+  .hero{grid-template-columns:1.25fr 1fr;gap:12px;padding:14px;margin:12px auto 12px;border-radius:19px}
+  .hero h1{font-size:27px}
+  .hero .lead{font-size:13px;margin:6px 0 9px}
+  .hero-eyebrow{font-size:11px}
+  .hero-chips{gap:5px}
+  .hero-chips li{font-size:11.5px;padding:3px 9px}
+  .hero-img{border-radius:13px}
+  .page-hero{padding:14px 16px;margin:12px auto 12px;border-radius:17px}
+  .page-hero-icon{width:48px;height:48px;border-radius:14px}
+  .page-hero h1{font-size:21px}
+  .page-hero .lead{display:block;font-size:13px}
+  .tool-grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+  .tool-card{padding:14px}
+}
+@media (max-width:480px){
+  .calc-tools{order:3;margin:8px 0 0}
+  .calc-settings{order:4;margin:8px 0 0}
+  .keypad{order:2}
+  .key-legend{order:5}
+  .hero{grid-template-columns:1.3fr 1fr;padding:12px}
+  .hero h1{font-size:24px}
+}
+@media (max-width:480px) and (max-height:700px){
+  .hero{padding:9px 12px;margin:8px auto 9px}
+  .hero-chips{display:none}
+  .hero .lead{margin:3px 0 0;font-size:12px}
+  .hero-eyebrow{display:none}
+  .page-hero{padding:10px 14px;margin:8px auto 10px}
+  .page-hero-icon{width:42px;height:42px}
+}
