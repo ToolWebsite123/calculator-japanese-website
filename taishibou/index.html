@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体脂肪率計算｜電卓・計算サイト</title>
+<meta name="description" content="首周り・ウエスト・身長から体脂肪率の推定値とBMIを計算します。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<meta name="theme-color" content="#0a2e33">
+<meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
+<script>try{var t=localStorage.getItem('dentaku-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+</head>
+<body>
+<header class="site">
+  <div class="header-in">
+    <a class="brand" href="../">電卓・計算サイト</a>
+    <button class="theme-btn" type="button">ダーク</button>
+  </div>
+  <nav class="tools" aria-label="計算ツール">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/" aria-current="page">体脂肪率計算</a>
+      <a href="../warikan/">割り勘計算</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>体脂肪率計算</h1>
+  <p class="lead">測定値から体脂肪率（推定値）とBMIを計算します。</p>
+  <section class="tool" data-tool="taishibou">
+    <div class="mode-tabs" role="group" aria-label="性別">
+      <button type="button" data-sex="male" aria-pressed="true">男性</button>
+      <button type="button" data-sex="female" aria-pressed="false">女性</button>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="height">身長（cm）</label><input id="height" type="number" inputmode="decimal" min="0" value="170"></div>
+      <div class="field"><label for="weight">体重（kg）</label><input id="weight" type="number" inputmode="decimal" min="0" value="65"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="neck">首周り（cm）</label><input id="neck" type="number" inputmode="decimal" min="0" value="38"></div>
+      <div class="field"><label for="waist">ウエスト（cm）</label><input id="waist" type="number" inputmode="decimal" min="0" value="85"></div>
+    </div>
+    <div class="field" id="hip-field" style="display:none"><label for="hip">ヒップ（cm）</label><input id="hip" type="number" inputmode="decimal" min="0" value="95"></div>
+    <div class="answer" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+    <ul class="result-rows"></ul>
+    <button type="button" class="tool-btn" data-copy-answer>結果をコピー</button>
+    <p class="formula">米国海軍式（首周り・ウエスト・身長から求める方法）による推定値です。BMI＝体重（kg）÷身長（m）²。医療上の判断ではありません。</p>
+  </section>
+
+</main>
+<footer class="site">
+  <nav aria-label="フッター">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/" aria-current="page">体脂肪率計算</a>
+      <a href="../warikan/">割り勘計算</a>
+  </nav>
+  <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
+</footer>
+<script src="../assets/engine.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

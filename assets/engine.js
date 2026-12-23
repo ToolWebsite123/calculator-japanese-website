@@ -195,7 +195,7 @@
   }
 
   /* ---------- Scientific parser (float): functions, ^, !, π, e ---------- */
-  function evaluateScientific(input, degMode, ansFloat, memFloat) {
+  function evaluateScientificNode(input, degMode, ansFloat, memFloat) {
     const tokens = tokenize(input);
     if (!tokens.length) throw new CalcError('式を入力してください');
     let pos = 0;
@@ -209,7 +209,15 @@
       switch (name) {
         case 'sin': r = Math.sin(toRad(x)); break;
         case 'cos': r = Math.cos(toRad(x)); break;
-        case 'tan': r = Math.tan(toRad(x)); break;
+        case 'tan': {
+          /* tan is undefined at odd multiples of 90deg / pi/2. Float tan()
+             returns a huge finite number there, which looks like a wrong
+             exact answer, so reject it as a domain error. */
+          const q = degMode ? x / 90 : x / (Math.PI / 2);
+          const nearestOdd = 2 * Math.round((q - 1) / 2) + 1;
+          if (Math.abs(q - nearestOdd) < 1e-9) throw new CalcError('この値は計算できません');
+          r = Math.tan(toRad(x)); break;
+        }
         case 'asin': r = fromRad(Math.asin(x)); break;
         case 'acos': r = fromRad(Math.acos(x)); break;
         case 'atan': r = fromRad(Math.atan(x)); break;
@@ -224,6 +232,7 @@
     function parseExpr() {
       let left = parseTerm();
       while (peek() && peek().v && (peek().v === '+' || peek().v === '-') && peek().t === 'op') {
+        delete left.exact;
         const op = next().v;
         const right = parseTerm();
         let rv = right.v;
@@ -243,7 +252,7 @@
         left = { v: op === '*' ? left.v * right.v : left.v / right.v };
         single = false;
       }
-      if (!single) delete left.percentRaw;
+      if (!single) { delete left.percentRaw; delete left.exact; }
       return left;
     }
     function parsePower() {
@@ -265,14 +274,17 @@
         else if (op === '^2') node = { v: node.v * node.v };
         else {
           if (!Number.isInteger(node.v) || node.v < 0 || node.v > 170) throw new CalcError('階乗は0以上の整数で計算してください');
-          let r = 1; for (let i = 2; i <= node.v; i++) r *= i;
-          node = { v: r };
+          let exact = 1n; for (let i = 2n; i <= BigInt(node.v); i++) exact *= i;
+          node = { v: Number(exact), exact: groupInt(String(exact)) };
         }
       }
       return node;
     }
     function parseUnary() {
-      if (peek() && peek().t === 'op' && peek().v === '-') { next(); return { v: -parseUnary().v }; }
+      if (peek() && peek().t === 'op' && peek().v === '-') {
+        next(); const n = parseUnary();
+        return { v: -n.v, exact: n.exact ? '-' + n.exact : undefined };
+      }
       if (peek() && peek().t === 'op' && peek().v === '+') { next(); return parseUnary(); }
       return parsePrimary();
     }
@@ -313,7 +325,16 @@
     const result = parseExpr();
     if (pos !== tokens.length) throw new CalcError('式を確認してください');
     if (!Number.isFinite(result.v)) throw new CalcError('この値は計算できません');
-    return result.v;
+    return result;
+  }
+  /* Float value plus exact integer string when the whole expression is a
+     single factorial (100! shown exactly, not 9.33e+157). */
+  function evaluateScientificDetailed(input, degMode, ansFloat, memFloat) {
+    const r = evaluateScientificNode(input, degMode, ansFloat, memFloat);
+    return { value: r.v, exact: r.exact || null };
+  }
+  function evaluateScientific(input, degMode, ansFloat, memFloat) {
+    return evaluateScientificNode(input, degMode, ansFloat, memFloat).v;
   }
 
   /* ---------- Tool calculations ---------- */
@@ -464,6 +485,9 @@
   /* type: 'percent' %オフ / 'wari' 割引き (2割 = 20%) */
   function discountCalc(price, value, type) {
     const pct = type === 'wari' ? value * 10 : value;
+    if (!Number.isFinite(price) || price < 0 || !Number.isFinite(pct) || pct < 0 || pct > 100) {
+      throw new CalcError('金額と割引率を確認してください');
+    }
     const saved = price * pct / 100;
     return { final: price - saved, saved, percent: pct };
   }
@@ -492,7 +516,11 @@
       if (dow !== 0 && dow !== 6) weekdays++;
     }
     const abs = Math.abs(diff);
-    return { diff, inclusive: abs + 1, weeks: Math.floor(abs / 7), restDays: abs % 7, weekdaysExclWeekend: weekdays };
+    const sign = diff < 0 ? -1 : 1;
+    return {
+      diff, inclusive: sign * (abs + 1), weeks: Math.floor(abs / 7), restDays: abs % 7,
+      weekdaysExclWeekend: sign * weekdays,
+    };
   }
   /* Leap-day rule: Feb 29 birthday is treated as Mar 1 in non-leap years. */
   function birthdayInYear(birth, year) {
@@ -531,11 +559,159 @@
     };
   }
 
+
+  /* ---------- New tools (v5): time / gasoline / hourly / body / split ---------- */
+  function durationSeconds(h, m, s) {
+    const parts = [h, m, s].map(Number);
+    if (parts.some((v) => !Number.isFinite(v) || v < 0)) {
+      throw new CalcError('時間を入力してください');
+    }
+    return parts[0] * 3600 + parts[1] * 60 + parts[2];
+  }
+  function splitDuration(totalSeconds) {
+    const sign = totalSeconds < 0 ? -1 : 1;
+    let rest = Math.abs(Math.round(totalSeconds));
+    const hours = Math.floor(rest / 3600); rest -= hours * 3600;
+    const minutes = Math.floor(rest / 60);
+    const seconds = rest - minutes * 60;
+    return { sign, hours, minutes, seconds, totalSeconds };
+  }
+  function formatDuration(totalSeconds) {
+    const d = splitDuration(totalSeconds);
+    const body = d.hours + '時間' + d.minutes + '分' + (d.seconds ? d.seconds + '秒' : '');
+    return (d.sign < 0 ? '−' : '') + body;
+  }
+  /* op: 'add' | 'sub' — durations given as [h, m, s] */
+  function timeCalc(a, b, op) {
+    const sa = durationSeconds(a[0], a[1], a[2]);
+    const sb = durationSeconds(b[0], b[1], b[2]);
+    const total = op === 'sub' ? sa - sb : sa + sb;
+    return { totalSeconds: total, text: formatDuration(total), decimalHours: total / 3600, totalMinutes: total / 60 };
+  }
+  /* unit: 'h' | 'm' | 's' */
+  function timeConvert(value, unit) {
+    if (!Number.isFinite(value) || value < 0) throw new CalcError('時間を入力してください');
+    const seconds = unit === 'h' ? value * 3600 : unit === 'm' ? value * 60 : value;
+    return { hours: seconds / 3600, minutes: seconds / 60, seconds, text: formatDuration(seconds) };
+  }
+  /* start/end "HH:MM"; end <= start means next day. breakMinutes >= 0. */
+  function workTimeCalc(start, end, breakMinutes) {
+    const parse = (t) => {
+      const m = /^(\d{1,2}):(\d{2})$/.exec(String(t));
+      if (!m || +m[1] > 23 || +m[2] > 59) throw new CalcError('時刻を確認してください');
+      return +m[1] * 60 + +m[2];
+    };
+    if (!Number.isFinite(breakMinutes) || breakMinutes < 0) throw new CalcError('休憩時間を確認してください');
+    let span = parse(end) - parse(start);
+    const nextDay = span <= 0;
+    if (nextDay) span += 24 * 60;
+    const work = span - breakMinutes;
+    if (work < 0) throw new CalcError('休憩時間が長すぎます');
+    return {
+      workMinutes: work, text: formatDuration(work * 60),
+      decimalHours: work / 60, nextDay,
+    };
+  }
+
+  function gasolineCalc(distanceKm, kmPerLiter, pricePerLiter) {
+    if (!Number.isFinite(distanceKm) || distanceKm < 0 ||
+        !Number.isFinite(kmPerLiter) || kmPerLiter <= 0 ||
+        !Number.isFinite(pricePerLiter) || pricePerLiter < 0) {
+      throw new CalcError('距離・燃費・価格を確認してください');
+    }
+    const liters = distanceKm / kmPerLiter;
+    const cost = liters * pricePerLiter;
+    return { liters, cost, perKm: distanceKm ? cost / distanceKm : 0 };
+  }
+  function fuelEfficiencyCalc(distanceKm, liters) {
+    if (!Number.isFinite(distanceKm) || distanceKm < 0 ||
+        !Number.isFinite(liters) || liters <= 0) {
+      throw new CalcError('距離と給油量を確認してください');
+    }
+    return { kmPerLiter: distanceKm / liters };
+  }
+
+  function hourlyCalc(hourlyYen, hours, minutes) {
+    if (!Number.isFinite(hourlyYen) || hourlyYen < 0 ||
+        !Number.isFinite(hours) || hours < 0 ||
+        !Number.isFinite(minutes) || minutes < 0) {
+      throw new CalcError('時給と時間を確認してください');
+    }
+    const totalMinutes = hours * 60 + minutes;
+    return { pay: hourlyYen * totalMinutes / 60, totalMinutes, decimalHours: totalMinutes / 60 };
+  }
+  function hourlyReverseCalc(hourlyYen, targetYen) {
+    if (!Number.isFinite(hourlyYen) || hourlyYen <= 0 ||
+        !Number.isFinite(targetYen) || targetYen < 0) {
+      throw new CalcError('時給と目標金額を確認してください');
+    }
+    const totalMinutes = targetYen / hourlyYen * 60;
+    return {
+      totalMinutes, decimalHours: totalMinutes / 60,
+      text: formatDuration(totalMinutes * 60),
+    };
+  }
+
+  function bmiCalc(heightCm, weightKg) {
+    if (!Number.isFinite(heightCm) || heightCm <= 0 ||
+        !Number.isFinite(weightKg) || weightKg <= 0) {
+      throw new CalcError('身長と体重を確認してください');
+    }
+    const m = heightCm / 100;
+    return { bmi: weightKg / (m * m) };
+  }
+  /* US Navy method (circumferences in cm). Estimate only. */
+  function bodyFatCalc(sex, heightCm, neckCm, waistCm, hipCm) {
+    const vals = [heightCm, neckCm, waistCm].map(Number);
+    if (vals.some((v) => !Number.isFinite(v) || v <= 0)) {
+      throw new CalcError('測定値を確認してください');
+    }
+    let denom;
+    if (sex === 'female') {
+      if (!Number.isFinite(hipCm) || hipCm <= 0 || waistCm + hipCm - neckCm <= 0) {
+        throw new CalcError('測定値を確認してください');
+      }
+      denom = 1.29579 - 0.35004 * Math.log10(waistCm + hipCm - neckCm) +
+        0.22100 * Math.log10(heightCm);
+    } else {
+      if (waistCm - neckCm <= 0) throw new CalcError('測定値を確認してください');
+      denom = 1.0324 - 0.19077 * Math.log10(waistCm - neckCm) +
+        0.15456 * Math.log10(heightCm);
+    }
+    const percent = 495 / denom - 450;
+    if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+      throw new CalcError('測定値を確認してください');
+    }
+    return { percent };
+  }
+
+  /* Split a bill. Others pay a unit-rounded-up share; the organizer pays
+     the remainder so the parts always sum to the total exactly.
+     organizerExtra: yen the organizer pays extra (negative = less). */
+  function warikanCalc(totalYen, people, unit, organizerExtra) {
+    if (!Number.isFinite(totalYen) || totalYen < 0 ||
+        !Number.isInteger(people) || people < 1 ||
+        ![1, 10, 100, 500, 1000].includes(unit) ||
+        !Number.isFinite(organizerExtra)) {
+      throw new CalcError('金額と人数を確認してください');
+    }
+    if (people === 1) return { perPerson: totalYen, organizer: totalYen, people };
+    const shareBase = (totalYen - organizerExtra) / people;
+    if (shareBase < 0) throw new CalcError('金額と人数を確認してください');
+    const perPerson = Math.ceil(shareBase / unit) * unit;
+    const organizer = totalYen - perPerson * (people - 1);
+    if (organizer < 0) throw new CalcError('端数の単位が大きすぎます');
+    return { perPerson, organizer, people };
+  }
+
   const api = {
     CalcError, rat, ratFromString, R, formatRational, formatFloat,
     evaluateExpression, evaluateScientific, calcTax, taxKey, taxKeyRounded,
     roundRatToInt, fractionString, normalizePaste, multiItemTax, historyTotal,
     percentCalc, discountCalc, daysCalc, ageCalc, parseDate, fmtDate,
+    evaluateScientificDetailed, timeCalc, timeConvert, workTimeCalc,
+    formatDuration, gasolineCalc, fuelEfficiencyCalc, hourlyCalc,
+    hourlyReverseCalc, bmiCalc, bodyFatCalc, warikanCalc,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.CalcEngine = api;

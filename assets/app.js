@@ -5,16 +5,22 @@
 
   /* ---------- Theme ---------- */
   var themeBtn = document.querySelector('.theme-btn');
-  function applyTheme(t) {
+  function applyTheme(t, persist) {
     document.documentElement.setAttribute('data-theme', t);
     if (themeBtn) themeBtn.textContent = t === 'dark' ? 'ライト' : 'ダーク';
-    try { localStorage.setItem('dentaku-theme', t); } catch (e) {}
+    if (persist) { try { localStorage.setItem('dentaku-theme', t); } catch (e) {} }
   }
   var savedTheme = null;
   try { savedTheme = localStorage.getItem('dentaku-theme'); } catch (e) {}
-  applyTheme(savedTheme || 'dark'); /* dark teal identity is the default */
+  /* Saved choice wins; first visit follows the device setting
+     (dark teal identity remains the default when there is none). */
+  var systemTheme = 'dark';
+  try {
+    if (window.matchMedia && matchMedia('(prefers-color-scheme: light)').matches) systemTheme = 'light';
+  } catch (e) {}
+  applyTheme(savedTheme || systemTheme, false);
   if (themeBtn) themeBtn.addEventListener('click', function () {
-    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
   });
 
   /* ---------- Settings (persisted) ---------- */
@@ -217,12 +223,24 @@
     var lastLabel = '';
     var ROUNDING_LABEL = { floor: '切り捨て', round: '四捨五入', ceil: '切り上げ' };
 
+    var exactText = null; /* exact integer string for a lone factorial (100!) */
     function evaluate(s) {
-      return scientific
-        ? E.evaluateScientific(s, degMode, ans, memory)
-        : E.evaluateExpression(s, ans, memory);
+      if (scientific) {
+        var detailed = E.evaluateScientificDetailed(s, degMode, ans, memory);
+        exactText = detailed.exact;
+        return detailed.value;
+      }
+      exactText = null;
+      return E.evaluateExpression(s, ans, memory);
     }
-    function format(v) { return scientific ? E.formatFloat(v) : E.formatRational(v); }
+    function format(v) {
+      if (scientific && exactText && v === ans) return exactText;
+      return scientific ? E.formatFloat(v) : E.formatRational(v);
+    }
+    function formatValue(v) { /* format a freshly evaluated value */
+      if (scientific && exactText) return exactText;
+      return scientific ? E.formatFloat(v) : E.formatRational(v);
+    }
     function displayExpr(s) {
       return s.replace(/\*/g, '×').replace(/\//g, '÷').replace(/-/g, '−')
         .replace(/sqrt\(/g, '√(').replace(/\bpi\b/g, 'π');
@@ -254,9 +272,9 @@
       }
       try {
         var v = evaluate(expr);
-        showResult(format(v));
+        showResult(formatValue(v));
         showFraction(v);
-        if (previewEl) previewEl.textContent = '途中結果：' + format(v);
+        if (previewEl) previewEl.textContent = '途中結果：' + formatValue(v);
       } catch (e) {
         /* Incomplete expression while typing: keep it calm, show the
            friendly message in the preview line instead of an error. */
@@ -272,12 +290,13 @@
         var value = evaluate(expr);
         var label = labelOverride || displayExpr(expr);
         ans = value;
+        var shown = formatValue(value);
         lastLabel = label + ' =';
         justEvaluated = true;
         expr = 'Ans';
-        addHistory(label, format(value));
+        addHistory(label, shown);
         render();
-        if (settings.autoRead) speak(format(value));
+        if (settings.autoRead) speak(shown);
       } catch (e) {
         exprEl.textContent = displayExpr(expr);
         if (previewEl) previewEl.textContent = '';
@@ -380,6 +399,7 @@
           toast('メモリーに保存しました');
         } catch (e) { showResult(e.message, true); }
       } else if (key.indexOf('fn:') === 0) insert(key.slice(3) + '(', 'value');
+      else if (key === 'pow10') insert('10^(', 'value');
       else if (key === 'pi' || key === 'e' || key === 'Ans') insert(key, 'value');
     }
 
@@ -646,7 +666,9 @@
         if (!startEl.value || !endEl.value) { setAnswerIn(tool, '日付を選んでください', ''); setRowsIn(tool, []); return; }
         try {
           var r = E.daysCalc(startEl.value, endEl.value);
-          setAnswerIn(tool, E.formatFloat(r.diff) + '日', r.weeks + '週と' + r.restDays + '日');
+          setAnswerIn(tool, E.formatFloat(r.diff) + '日',
+            r.diff < 0 ? '終了日が開始日より前です（' + r.weeks + '週と' + r.restDays + '日前）'
+                       : r.weeks + '週と' + r.restDays + '日');
           setRowsIn(tool, [
             ['日数（終了日 − 開始日）', E.formatFloat(r.diff) + '日'],
             ['両端を含む日数', E.formatFloat(r.inclusive) + '日'],
@@ -704,12 +726,174 @@
         var type = segValue(tool, 'data-type');
         document.getElementById('value-label').textContent = type === 'wari' ? '何割引き' : '何%オフ';
         if (price === null || value === null) { setAnswerIn(tool, '金額を入力してください', ''); setRowsIn(tool, []); return; }
-        var r = E.discountCalc(price, value, type);
-        setAnswerIn(tool, yen(r.final), E.formatFloat(r.percent) + '%引き');
-        setRowsIn(tool, [['元の金額', yen(price)], ['安くなる金額', yen(r.saved)], ['割引後の金額', yen(r.final)]]);
+        try {
+          var r = E.discountCalc(price, value, type);
+          setAnswerIn(tool, yen(r.final), E.formatFloat(r.percent) + '%引き');
+          setRowsIn(tool, [['元の金額', yen(price)], ['安くなる金額', yen(r.saved)], ['割引後の金額', yen(r.final)]]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
       };
       initSeg(tool, 'data-type', updateWaribiki);
       watch(['price', 'value'], updateWaribiki);
+    }
+
+
+    if (kind === 'jikan') {
+      var updateJikan = function () {
+        var a = [num('a-h'), num('a-m'), num('a-s')];
+        var b = [num('b-h'), num('b-m'), num('b-s')];
+        if (a.concat(b).some(function (v) { return v === null; })) {
+          setAnswerIn(tool, '時間を入力してください', ''); setRowsIn(tool, []); return;
+        }
+        try {
+          var r = E.timeCalc(a, b, segValue(tool, 'data-op'));
+          setAnswerIn(tool, r.text, '合計 ' + E.formatFloat(r.totalMinutes) + '分');
+          setRowsIn(tool, [
+            ['合計（分）', E.formatFloat(r.totalMinutes) + '分'],
+            ['合計（時間・小数）', E.formatFloat(r.decimalHours) + '時間'],
+            ['合計（秒）', E.formatFloat(r.totalSeconds) + '秒'],
+          ]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      };
+      initSeg(tool, 'data-op', updateJikan);
+      watch(['a-h', 'a-m', 'a-s', 'b-h', 'b-m', 'b-s'], updateJikan);
+    }
+
+    if (kind === 'jikan-convert') {
+      var updateConvert = function () {
+        var v = num('conv-value');
+        if (v === null) { setAnswerIn(tool, '数字を入力してください', ''); setRowsIn(tool, []); return; }
+        try {
+          var r = E.timeConvert(v, segValue(tool, 'data-unit'));
+          setAnswerIn(tool, r.text, '');
+          setRowsIn(tool, [
+            ['時間', E.formatFloat(r.hours) + '時間'],
+            ['分', E.formatFloat(r.minutes) + '分'],
+            ['秒', E.formatFloat(r.seconds) + '秒'],
+          ]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      };
+      initSeg(tool, 'data-unit', updateConvert);
+      watch(['conv-value'], updateConvert);
+    }
+
+    if (kind === 'jikan-work') {
+      watch(['work-start', 'work-end', 'break-min'], function () {
+        var start = document.getElementById('work-start').value;
+        var end = document.getElementById('work-end').value;
+        var brk = num('break-min');
+        if (!start || !end || brk === null) {
+          setAnswerIn(tool, '時刻と休憩を入力してください', ''); setRowsIn(tool, []); return;
+        }
+        try {
+          var r = E.workTimeCalc(start, end, brk);
+          setAnswerIn(tool, r.text, r.nextDay ? '終了は翌日として計算しました' : '');
+          setRowsIn(tool, [
+            ['勤務時間（分）', E.formatFloat(r.workMinutes) + '分'],
+            ['勤務時間（時間・小数）', E.formatFloat(r.decimalHours) + '時間'],
+          ]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      });
+    }
+
+    if (kind === 'gasoline') {
+      watch(['distance', 'efficiency', 'gas-price'], function () {
+        var d = num('distance'), eff = num('efficiency'), price = num('gas-price');
+        if (d === null || eff === null || price === null) {
+          setAnswerIn(tool, '数字を入力してください', ''); setRowsIn(tool, []); return;
+        }
+        try {
+          var r = E.gasolineCalc(d, eff, price);
+          setAnswerIn(tool, 'ガソリン代 ' + yen(Math.round(r.cost)), '');
+          setRowsIn(tool, [
+            ['必要なガソリン', E.formatFloat(r.liters) + 'L'],
+            ['ガソリン代', yen(r.cost)],
+            ['1kmあたり', yen(r.perKm)],
+          ]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      });
+    }
+
+    if (kind === 'gasoline-efficiency') {
+      watch(['eff-distance', 'eff-liters'], function () {
+        var d = num('eff-distance'), l = num('eff-liters');
+        if (d === null || l === null) { setAnswerIn(tool, '数字を入力してください', ''); return; }
+        try {
+          var r = E.fuelEfficiencyCalc(d, l);
+          setAnswerIn(tool, '燃費 ' + E.formatFloat(r.kmPerLiter) + 'km/L', '');
+        } catch (e) { setAnswerIn(tool, e.message, '', true); }
+      });
+    }
+
+    if (kind === 'jikyu') {
+      watch(['hourly', 'work-h', 'work-m'], function () {
+        var h = num('hourly'), wh = num('work-h'), wm = num('work-m');
+        if (h === null || wh === null || wm === null) {
+          setAnswerIn(tool, '数字を入力してください', ''); setRowsIn(tool, []); return;
+        }
+        try {
+          var r = E.hourlyCalc(h, wh, wm);
+          setAnswerIn(tool, yen(r.pay), E.formatFloat(r.decimalHours) + '時間分');
+          setRowsIn(tool, [
+            ['労働時間（分）', E.formatFloat(r.totalMinutes) + '分'],
+            ['労働時間（時間・小数）', E.formatFloat(r.decimalHours) + '時間'],
+          ]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      });
+    }
+
+    if (kind === 'jikyu-reverse') {
+      watch(['rev-hourly', 'target'], function () {
+        var h = num('rev-hourly'), t = num('target');
+        if (h === null || t === null) { setAnswerIn(tool, '数字を入力してください', ''); return; }
+        try {
+          var r = E.hourlyReverseCalc(h, t);
+          setAnswerIn(tool, r.text, E.formatFloat(r.decimalHours) + '時間');
+        } catch (e) { setAnswerIn(tool, e.message, '', true); }
+      });
+    }
+
+    if (kind === 'taishibou') {
+      var updateBody = function () {
+        var sex = segValue(tool, 'data-sex');
+        document.getElementById('hip-field').style.display = sex === 'female' ? '' : 'none';
+        var height = num('height'), weight = num('weight'), neck = num('neck'),
+            waist = num('waist'), hip = num('hip');
+        if (height === null || neck === null || waist === null ||
+            (sex === 'female' && hip === null)) {
+          setAnswerIn(tool, '測定値を入力してください', ''); setRowsIn(tool, []); return;
+        }
+        try {
+          var r = E.bodyFatCalc(sex, height, neck, waist, hip);
+          var rows = [['体脂肪率（推定値）', E.formatFloat(r.percent) + '%']];
+          if (weight !== null) {
+            try { rows.push(['BMI', E.formatFloat(E.bmiCalc(height, weight).bmi)]); } catch (e) {}
+          }
+          setAnswerIn(tool, '体脂肪率 約' + E.formatFloat(r.percent) + '%', '米国海軍式による推定値です');
+          setRowsIn(tool, rows);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      };
+      initSeg(tool, 'data-sex', updateBody);
+      watch(['height', 'weight', 'neck', 'waist', 'hip'], updateBody);
+    }
+
+    if (kind === 'warikan') {
+      watch(['total', 'people', 'unit', 'extra'], function () {
+        var total = num('total'), people = num('people'),
+            unit = Number(document.getElementById('unit').value), extra = num('extra');
+        if (total === null || people === null || extra === null) {
+          setAnswerIn(tool, '金額と人数を入力してください', ''); setRowsIn(tool, []); return;
+        }
+        try {
+          var r = E.warikanCalc(total, people, unit, extra);
+          setAnswerIn(tool, '1人あたり ' + yen(r.perPerson),
+            people > 1 ? '幹事は ' + yen(r.organizer) : '');
+          setRowsIn(tool, [
+            ['1人あたり（幹事以外）', yen(r.perPerson)],
+            ['幹事', yen(r.organizer)],
+            ['合計', yen(total)],
+          ]);
+        } catch (e) { setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []); }
+      });
     }
 
     var copyAnswer = tool.querySelector('[data-copy-answer]');
@@ -721,7 +905,7 @@
   /* ---------- PWA: offline cache (https / localhost only) ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     try {
-      var inSubdir = /\/(keisanki|shohizei|kansu|nissu|percent|nenrei|waribiki)\//.test(location.pathname);
+      var inSubdir = /\/(keisanki|shohizei|kansu|nissu|percent|nenrei|waribiki|jikan|gasoline|jikyu|taishibou|warikan)\//.test(location.pathname);
       navigator.serviceWorker.register(inSubdir ? '../sw.js' : 'sw.js').catch(function () {});
     } catch (e) {}
   }

@@ -8,9 +8,10 @@
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <meta name="theme-color" content="#0a2e33">
 <meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
-<script>try{var t=localStorage.getItem('dentaku-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+<script>try{var t=localStorage.getItem('dentaku-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
 </head>
 <body>
 <header class="site">
@@ -27,6 +28,11 @@
       <a href="../percent/" aria-current="page">パーセント計算</a>
       <a href="../nenrei/">年齢計算</a>
       <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/">体脂肪率計算</a>
+      <a href="../warikan/">割り勘計算</a>
   </nav>
 </header>
 <main class="wrap">
@@ -60,6 +66,11 @@
       <a href="../percent/" aria-current="page">パーセント計算</a>
       <a href="../nenrei/">年齢計算</a>
       <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/">体脂肪率計算</a>
+      <a href="../warikan/">割り勘計算</a>
   </nav>
   <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
 </footer>

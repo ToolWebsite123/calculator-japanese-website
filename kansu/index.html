@@ -8,9 +8,10 @@
 <link rel="stylesheet" href="../assets/style.css">
 <link rel="manifest" href="../manifest.webmanifest">
 <link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
 <meta name="theme-color" content="#0a2e33">
 <meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
-<script>try{var t=localStorage.getItem('dentaku-theme')||'dark';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+<script>try{var t=localStorage.getItem('dentaku-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
 </head>
 <body>
 <header class="site">
@@ -27,6 +28,11 @@
       <a href="../percent/">パーセント計算</a>
       <a href="../nenrei/">年齢計算</a>
       <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/">体脂肪率計算</a>
+      <a href="../warikan/">割り勘計算</a>
   </nav>
 </header>
 <main class="wrap">
@@ -66,7 +72,7 @@
       <button type="button" class="toggle-btn" data-setting="autoRead" aria-pressed="false">自動読み上げ</button>
     </div>
     <div class="keypad">
-      <button type="button" data-key="fn:sin" class="fn">sin</button><button type="button" data-key="fn:cos" class="fn">cos</button><button type="button" data-key="fn:tan" class="fn">tan</button><button type="button" data-key="fn:log" class="fn">log</button><button type="button" data-key="fn:ln" class="fn">ln</button><button type="button" data-key="fn:sqrt" class="fn">√</button><button type="button" data-key="^2" class="fn">x²</button><button type="button" data-key="^" class="fn">xʸ</button><button type="button" data-key="pi" class="fn">π</button><button type="button" data-key="e" class="fn">e</button><button type="button" data-key="!" class="fn">n!</button><button type="button" data-key="fn:asin" class="fn">sin⁻¹</button><button type="button" data-key="fn:acos" class="fn">cos⁻¹</button><button type="button" data-key="fn:atan" class="fn">tan⁻¹</button><button type="button" data-key="Ans" class="fn">Ans</button>
+      <button type="button" data-key="fn:sin" class="fn">sin</button><button type="button" data-key="fn:cos" class="fn">cos</button><button type="button" data-key="fn:tan" class="fn">tan</button><button type="button" data-key="fn:log" class="fn">log</button><button type="button" data-key="fn:ln" class="fn">ln</button><button type="button" data-key="fn:sqrt" class="fn">√</button><button type="button" data-key="^2" class="fn">x²</button><button type="button" data-key="^" class="fn">xʸ</button><button type="button" data-key="pi" class="fn">π</button><button type="button" data-key="e" class="fn">e</button><button type="button" data-key="!" class="fn">n!</button><button type="button" data-key="fn:asin" class="fn">sin⁻¹</button><button type="button" data-key="fn:acos" class="fn">cos⁻¹</button><button type="button" data-key="fn:atan" class="fn">tan⁻¹</button><button type="button" data-key="pow10" class="fn">10ˣ</button>
 <button type="button" data-key="mc" class="small">MC</button><button type="button" data-key="mr" class="small">MR</button><button type="button" data-key="m+" class="small">M+</button><button type="button" data-key="m-" class="small">M−</button><button type="button" data-key="Ans" class="small">Ans</button>
 <button type="button" data-key="ac" class="op">AC</button><button type="button" data-key="c" class="op" aria-label="入力中の数字を消す">C</button><button type="button" data-key="back" class="op" aria-label="1文字消す">⌫</button><button type="button" data-key="(" class="op">(</button><button type="button" data-key=")" class="op">)</button>
 <button type="button" data-key="7">7</button><button type="button" data-key="8">8</button><button type="button" data-key="9">9</button><button type="button" data-key="/" class="op">÷</button><button type="button" data-key="%" class="op">%</button>
@@ -105,6 +111,11 @@
       <a href="../percent/">パーセント計算</a>
       <a href="../nenrei/">年齢計算</a>
       <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/">体脂肪率計算</a>
+      <a href="../warikan/">割り勘計算</a>
   </nav>
   <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
 </footer>

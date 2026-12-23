@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割り勘計算｜電卓・計算サイト</title>
+<meta name="description" content="合計金額を人数で割り、端数処理と幹事の負担も計算します。">
+<link rel="stylesheet" href="../assets/style.css">
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="../favicon.ico" sizes="32x32">
+<meta name="theme-color" content="#0a2e33">
+<meta name="robots" content="noindex"><!-- preview only: remove at real domain launch -->
+<script>try{var t=localStorage.getItem('dentaku-theme')||(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','dark');}</script>
+</head>
+<body>
+<header class="site">
+  <div class="header-in">
+    <a class="brand" href="../">電卓・計算サイト</a>
+    <button class="theme-btn" type="button">ダーク</button>
+  </div>
+  <nav class="tools" aria-label="計算ツール">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/">体脂肪率計算</a>
+      <a href="../warikan/" aria-current="page">割り勘計算</a>
+  </nav>
+</header>
+<main class="wrap">
+  <h1>割り勘計算</h1>
+  <p class="lead">合計を人数で割って、1人あたりを計算します。</p>
+  <section class="tool" data-tool="warikan">
+    <div class="field-row">
+      <div class="field"><label for="total">合計金額（円）</label><input id="total" type="number" inputmode="decimal" min="0" value="10000"></div>
+      <div class="field"><label for="people">人数（幹事を含む）</label><input id="people" type="number" inputmode="decimal" min="0" value="3" step="1"></div>
+    </div>
+    <div class="field-row">
+      <div class="field"><label for="unit">端数の単位</label>
+        <select id="unit">
+          <option value="1">1円</option>
+          <option value="10">10円</option>
+          <option value="100" selected>100円</option>
+          <option value="500">500円</option>
+          <option value="1000">1,000円</option>
+        </select>
+      </div>
+      <div class="field"><label for="extra">幹事が多めに払う金額（円）</label><input id="extra" type="number" inputmode="decimal" value="0"></div>
+    </div>
+    <div class="answer" aria-live="polite"><div class="main"></div><div class="sub"></div></div>
+    <ul class="result-rows"></ul>
+    <button type="button" class="tool-btn" data-copy-answer>結果をコピー</button>
+    <p class="formula">1人あたりは端数の単位で切り上げ、幹事が残りを払うので合計はぴったり合います。幹事が少なめのときはマイナスの数字を入れてください。</p>
+  </section>
+
+</main>
+<footer class="site">
+  <nav aria-label="フッター">
+      <a href="../">電卓</a>
+      <a href="../keisanki/">計算機</a>
+      <a href="../shohizei/">消費税計算</a>
+      <a href="../kansu/">関数電卓</a>
+      <a href="../nissu/">日数計算</a>
+      <a href="../percent/">パーセント計算</a>
+      <a href="../nenrei/">年齢計算</a>
+      <a href="../waribiki/">割引計算</a>
+      <a href="../jikan/">時間計算</a>
+      <a href="../gasoline/">ガソリン代計算</a>
+      <a href="../jikyu/">時給計算</a>
+      <a href="../taishibou/">体脂肪率計算</a>
+      <a href="../warikan/" aria-current="page">割り勘計算</a>
+  </nav>
+  <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
+</footer>
+<script src="../assets/engine.js"></script>
+<script src="../assets/app.js"></script>
+</body>
+</html>

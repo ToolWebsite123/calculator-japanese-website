@@ -1,4 +1,4 @@
-# 電卓・計算サイト（開発版 v3）
+# 電卓・計算サイト（開発版 v5）
 
 Japanese calculator website, local static build. Brand name 「電卓・計算サイト」 is a
 working title only — **brand and domain are undecided** (owner decides later).
@@ -35,12 +35,19 @@ node tests/engine.test.js
 | `percent/index.html` | パーセント計算 — 何% / BのA% / 増減率, formula shown |
 | `nenrei/index.html` | 年齢計算 — 満年齢, days lived, next birthday (Feb 29 → Mar 1 rule stated) |
 | `waribiki/index.html` | 割引計算 — %オフ and 割引き |
+| `jikan/index.html` | 時間計算 — add/subtract, h/m/s conversion, work time with break |
+| `gasoline/index.html` | ガソリン代計算 — distance/efficiency/price, efficiency reverse |
+| `jikyu/index.html` | 時給計算 — hourly pay + target-hours reverse (no tax/手取り) |
+| `taishibou/index.html` | 体脂肪率計算 — US Navy estimate + BMI section (no medical advice) |
+| `warikan/index.html` | 割り勘計算 — split with 端数 unit + organizer adjustment, parts sum exact |
+| `404.html` | Custom Japanese 404 (root-relative links) |
+| `favicon.ico` | Favicon matching icon.svg design |
 | `assets/engine.js` | Exact rational arithmetic + safe parser (no eval), tool math; Node-exportable for tests |
 | `assets/app.js` | UI: calculator, history (localStorage), dark mode, keyboard, form tools |
 | `assets/style.css` | Shared mobile-first styles, system fonts, light/dark themes |
-| `tests/engine.test.js` | Node unit tests for engine/tool formulas (75 tests) |
+| `tests/engine.test.js` | Node unit tests for engine/tool formulas (117 tests) |
 | `manifest.webmanifest` | PWA manifest (name, icon, theme) |
-| `sw.js` | Service worker: offline cache of the 8 pages + assets |
+| `sw.js` | Service worker: offline cache of the 13 pages + assets |
 | `assets/icon.svg` | Original calculator icon (SVG) |
 
 ## v2 features (gap pass, 23 Dec 2026)
@@ -72,4 +79,10 @@ node tests/engine.test.js
   1280px + mobile 375px sweep done 23 Dec 2026 (29/29 checks, screenshots in
   ../screenshots-v2/). Clipboard contents not verified (headless read blocked);
   speech output not verified (API present only); PWA install not verified.
-- Later pages from plan: 時間計算, ガソリン代 計算, 時給計算, 体脂肪率 計算, 割り勘計算 (volume not verified)
+- v5 (23 Dec 2026, owner order "sub fix kry"): fix pack — tan(90°) domain error,
+  割引 validation, 日数 reversed-date sign consistency, duplicate Ans removed
+  (10ˣ key instead), prefers-color-scheme first visit (saved choice wins),
+  focus-visible styles, custom 404 + favicon.ico, exact 100! display.
+  Added 時間/ガソリン代/時給/体脂肪率+BMI/割り勘 pages (13 tools total).
+  Mobile nav is one swipeable row so the keypad still fits the first screen.
+  Cloudflare Worker is dashboard-uploaded: GitHub push alone does not update it.

@@ -125,5 +125,64 @@ eq('history total', E.historyTotal(['1,980', '20', '0.5']), '2,000.5');
 eq('history total empty', E.historyTotal([]), '0');
 eq('history total skips junk', E.historyTotal(['100', 'abc']), '100');
 
+
+// v5 fix pack: tan domain, discount validation, reversed days, exact factorial
+throwsMsg('tan(90°) undefined', () => E.evaluateScientific('tan(90)', true), 'この値は計算できません');
+throwsMsg('tan(270°) undefined', () => E.evaluateScientific('tan(270)', true), 'この値は計算できません');
+throwsMsg('tan(-90°) undefined', () => E.evaluateScientific('tan(-90)', true), 'この値は計算できません');
+throwsMsg('tan(pi/2) RAD undefined', () => E.evaluateScientific('tan(pi/2)', false), 'この値は計算できません');
+eq('tan(45°) = 1', E.formatFloat(E.evaluateScientific('tan(45)', true)), '1');
+eq('tan(89°) large but finite', E.evaluateScientific('tan(89)', true) > 57, true);
+throwsMsg('discount 150%オフ rejected', () => E.discountCalc(1000, 150, 'percent'), '金額と割引率を確認してください');
+throwsMsg('discount negative price rejected', () => E.discountCalc(-1000, 20, 'percent'), '金額と割引率を確認してください');
+throwsMsg('discount 11割 rejected', () => E.discountCalc(1000, 11, 'wari'), '金額と割引率を確認してください');
+eq('discount 100%オフ = 0円', E.discountCalc(1000, 100, 'percent').final, 0);
+eq('days reversed consistent signs', E.daysCalc('2027-01-01', '2026-12-23'),
+  { diff: -9, inclusive: -10, weeks: 1, restDays: 2, weekdaysExclWeekend: -8 });
+eq('100! exact integer string',
+  E.evaluateScientificDetailed('100!', true).exact.replace(/,/g, ''),
+  '93326215443944152681699238856266700490715968264381621468592963895217599993229915608941463976156518286253697920827223758251185210916864000000000000000000000000');
+eq('5! exact', E.evaluateScientificDetailed('5!', true).exact, '120');
+eq('5!+1 not exact-labelled', E.evaluateScientificDetailed('5!+1', true).exact, null);
+
+// v5: time
+eq('time add 1:30+0:45', E.timeCalc([1, 30, 0], [0, 45, 0], 'add').text, '2時間15分');
+eq('time sub 2:00-0:45', E.timeCalc([2, 0, 0], [0, 45, 0], 'sub').text, '1時間15分');
+eq('time sub negative', E.timeCalc([0, 30, 0], [1, 0, 0], 'sub').text, '−0時間30分');
+eq('time convert 1.5h', E.timeConvert(1.5, 'h'), { hours: 1.5, minutes: 90, seconds: 5400, text: '1時間30分' });
+eq('time convert 90m', E.timeConvert(90, 'm').hours, 1.5);
+eq('work 9-18 break60', E.workTimeCalc('09:00', '18:00', 60).text, '8時間0分');
+eq('work overnight 22-6 break60', E.workTimeCalc('22:00', '06:00', 60),
+  { workMinutes: 420, text: '7時間0分', decimalHours: 7, nextDay: true });
+throwsMsg('work break too long', () => E.workTimeCalc('09:00', '10:00', 120), '休憩時間が長すぎます');
+throwsMsg('time negative rejected', () => E.timeCalc([-1, 0, 0], [0, 0, 0], 'add'), '時間を入力してください');
+
+// v5: gasoline
+eq('gasoline 100km 15km/L 170円', Math.round(E.gasolineCalc(100, 15, 170).cost), 1133);
+eq('gasoline liters', E.formatFloat(E.gasolineCalc(150, 15, 170).liters), '10');
+eq('fuel efficiency 450km/30L', E.fuelEfficiencyCalc(450, 30).kmPerLiter, 15);
+throwsMsg('gasoline zero efficiency', () => E.gasolineCalc(100, 0, 170), '距離・燃費・価格を確認してください');
+throwsMsg('efficiency zero liters', () => E.fuelEfficiencyCalc(100, 0), '距離と給油量を確認してください');
+
+// v5: hourly
+eq('hourly 1100 x 5.5h', E.hourlyCalc(1100, 5, 30).pay, 6050);
+eq('hourly reverse 50000/1100', E.formatFloat(E.hourlyReverseCalc(1100, 50000).decimalHours), '45.4545454545');
+throwsMsg('hourly reverse zero wage', () => E.hourlyReverseCalc(0, 50000), '時給と目標金額を確認してください');
+
+// v5: body fat (US Navy) + BMI
+eq('body fat male example ~16.4%', Math.round(E.bodyFatCalc('male', 178, 38, 85).percent * 10) / 10, 16.4);
+eq('body fat female example ~24.9%', Math.round(E.bodyFatCalc('female', 165, 32, 70, 95).percent * 10) / 10, 24.9);
+eq('BMI 170cm 65kg', Math.round(E.bmiCalc(170, 65).bmi * 10) / 10, 22.5);
+throwsMsg('body fat waist<=neck', () => E.bodyFatCalc('male', 170, 90, 85), '測定値を確認してください');
+throwsMsg('BMI zero height', () => E.bmiCalc(0, 65), '身長と体重を確認してください');
+
+// v5: warikan (parts always sum to total)
+eq('warikan 10000/3 unit100', E.warikanCalc(10000, 3, 100, 0), { perPerson: 3400, organizer: 3200, people: 3 });
+eq('warikan organizer extra 1000', E.warikanCalc(10000, 3, 100, 1000), { perPerson: 3000, organizer: 4000, people: 3 });
+eq('warikan exact split', E.warikanCalc(9000, 3, 100, 0), { perPerson: 3000, organizer: 3000, people: 3 });
+eq('warikan one person', E.warikanCalc(5000, 1, 100, 0).organizer, 5000);
+throwsMsg('warikan zero people', () => E.warikanCalc(10000, 0, 100, 0), '金額と人数を確認してください');
+throwsMsg('warikan unit too big', () => E.warikanCalc(1000, 3, 1000, 0), '端数の単位が大きすぎます');
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + (pass + fail) + ' total');
 process.exit(fail ? 1 : 0);
