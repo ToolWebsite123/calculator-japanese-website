@@ -6,7 +6,7 @@ No ads/trackers/CDNs/fonts, no backend/database/AI.
 Preview deploy (owner-ordered 23 Dec 2026): GitHub repo
 ToolWebsite123/calculator-japanese-website, GitHub Pages preview with
 `<meta name="robots" content="noindex">` on all pages — **remove noindex at
-real domain launch**. Colour identity: deep teal / emerald dark, dark theme
+real domain launch**. Colour identity: deep blue-teal / emerald dark (blue+green bridge, see colour plan research), dark theme
 default (see ../color-plan-2026-12-23.md).
 
 ## Run locally (one command)

@@ -1,17 +1,18 @@
 /* 電卓・計算サイト — shared styles. Mobile-first, system fonts, no external assets. */
-/* Colour identity: deep teal / emerald dark (see ../color-plan-2026-12-23.md).
+/* Colour identity: deep blue-teal / emerald dark (see ../color-plan-2026-12-23.md).
+   Research: blue is Japan's #1 favourite colour, green #2; teal bridges both.
    Dark is the default theme; light is pale teal tints via the toggle. */
 :root{
   --bg:#eff8f6; --surface:#ffffff; --text:#0f3d3d; --muted:#3d6363;
-  --border:#b9d8d2; --key:#ffffff; --key-op:#dcefea; --key-eq:#0e6b5c;
-  --key-eq-text:#ffffff; --accent:#0e6b5c; --accent-text:#ffffff; --danger:#b3261e;
+  --border:#b9d8d2; --key:#ffffff; --key-op:#dcefea; --key-eq:#0b6b6b;
+  --key-eq-text:#ffffff; --accent:#0b6b6b; --accent-text:#ffffff; --danger:#b3261e;
   --display-bg:#ffffff; --shadow:0 1px 4px rgba(15,61,61,.12);
 }
 html[data-theme="dark"]{
-  --bg:#0b2e2e; --surface:#134b4c; --text:#e6f4f1; --muted:#a9d3cc;
-  --border:#2b6c6c; --key:#17494a; --key-op:#1d5555; --key-eq:#61d095;
+  --bg:#0a2e33; --surface:#11424a; --text:#e6f4f4; --muted:#a5d0d4;
+  --border:#2a6b73; --key:#164a52; --key-op:#1b5a63; --key-eq:#61d095;
   --key-eq-text:#06231f; --accent:#61d095; --accent-text:#06231f; --danger:#ff9d94;
-  --display-bg:#082626; --shadow:0 1px 4px rgba(0,0,0,.45);
+  --display-bg:#072227; --shadow:0 1px 4px rgba(0,0,0,.45);
 }
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
