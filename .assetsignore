@@ -1,0 +1,5 @@
+tests
+README.md
+wrangler.toml
+.gitignore
+.assetsignore
