@@ -33,6 +33,7 @@
       <a href="jikyu/">時給計算</a>
       <a href="taishibou/">体脂肪率計算</a>
       <a href="warikan/">割り勘計算</a>
+      <a href="otsuri/">お釣り計算</a>
   </nav>
 </header>
 <main class="wrap">
@@ -44,6 +45,7 @@
       <div class="preview" aria-hidden="true"></div>
       <div class="result">0</div>
       <div class="fraction" hidden></div>
+      <div class="kansuji" hidden></div>
     </div>
     <div class="calc-tools">
       <span class="label">消費税率</span>
@@ -60,12 +62,16 @@
       <button type="button" class="copy-btn" data-copy-result>結果をコピー</button>
       <button type="button" class="tool-btn" data-share>計算を共有</button>
       <button type="button" class="tool-btn" data-speak>読み上げ</button>
+      <button type="button" class="tool-btn" data-voice>音声入力</button>
+      <button type="button" class="tool-btn" data-card>結果カード保存</button>
+      <button type="button" class="tool-btn" data-receipt hidden>金〇〇円也をコピー</button>
     </div>
     <div class="calc-settings">
       <button type="button" class="toggle-btn" data-setting="showExpr" aria-pressed="true">式を表示</button>
       <button type="button" class="toggle-btn" data-setting="large" aria-pressed="false">大きい表示</button>
       <button type="button" class="toggle-btn" data-setting="fraction" aria-pressed="true">分数表示</button>
       <button type="button" class="toggle-btn" data-setting="autoRead" aria-pressed="false">自動読み上げ</button>
+      <button type="button" class="toggle-btn" data-setting="kansuji" aria-pressed="false">漢数字表示</button>
     </div>
     <div class="keypad">
       <button type="button" data-key="mc" class="small">MC</button><button type="button" data-key="mr" class="small">MR</button><button type="button" data-key="m+" class="small">M+</button><button type="button" data-key="m-" class="small">M−</button><button type="button" data-key="Ans" class="small">Ans</button>
@@ -85,6 +91,7 @@
     <h2>計算履歴</h2>
     <p class="note">履歴はこのブラウザの中だけに保存されます。各行にメモ（何の数字か）を付けられます。</p>
     <p class="history-total" hidden></p>
+    <div class="history-search"><input type="search" data-hist-search placeholder="履歴を検索（式・答え・メモ）" aria-label="履歴を検索"><button type="button" data-hist-search-clear>検索を消す</button><span class="history-count" data-hist-count></span></div>
     <div class="history-actions">
       <button type="button" data-hist="txt">TXTで保存</button>
       <button type="button" data-hist="csv">CSVで保存</button>
@@ -111,6 +118,7 @@
       <a href="jikyu/">時給計算</a>
       <a href="taishibou/">体脂肪率計算</a>
       <a href="warikan/">割り勘計算</a>
+      <a href="otsuri/">お釣り計算</a>
   </nav>
   <div>電卓・計算サイト — ブラウザでそのまま使える無料の計算ツールです。</div>
 </footer>

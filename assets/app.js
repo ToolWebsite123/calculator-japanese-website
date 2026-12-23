@@ -25,7 +25,7 @@
 
   /* ---------- Settings (persisted) ---------- */
   var SET_KEY = 'dentaku-settings-v1';
-  var settings = { showExpr: true, large: false, fraction: true, autoRead: false, taxRate: 10, taxRounding: 'floor' };
+  var settings = { showExpr: true, large: false, fraction: true, autoRead: false, kansuji: false, taxRate: 10, taxRounding: 'floor' };
   try {
     var savedSettings = JSON.parse(localStorage.getItem(SET_KEY));
     if (savedSettings) for (var k in settings) if (k in savedSettings) settings[k] = savedSettings[k];
@@ -92,6 +92,7 @@
   var onReuse = null;    // replace current expression
   var onAppend = null;   // append result to current expression
   var undoSnapshot = null;
+  var historyQuery = '';
 
   function histLine(h) {
     return (h.memo ? h.memo + '：' : '') + h.expr + ' = ' + h.result;
@@ -107,16 +108,23 @@
     var ul = historyEl.querySelector('ul');
     var totalEl = historyEl.querySelector('.history-total');
     ul.innerHTML = '';
+    var visible = E.filterHistory(history, historyQuery);
+    var countEl = historyEl.querySelector('[data-hist-count]');
+    if (countEl) countEl.textContent = history.length
+      ? visible.length + ' / ' + history.length + '件' : '';
     if (!history.length) {
       ul.innerHTML = '<li class="empty">まだ履歴がありません</li>';
       if (totalEl) totalEl.hidden = true;
       return;
     }
+    if (!visible.length) {
+      ul.innerHTML = '<li class="empty">検索に合う履歴がありません</li>';
+    }
     if (totalEl) {
       totalEl.hidden = false;
       totalEl.textContent = '答えの合計：' + E.historyTotal(history.map(function (h) { return h.result; }));
     }
-    history.forEach(function (item, idx) {
+    visible.forEach(function (item) {
       var li = document.createElement('li');
       li.className = 'hist-item';
 
@@ -159,7 +167,7 @@
       actBtn('答えだけコピー', '答えだけをコピー', function () { copyText(item.result); });
       actBtn('削除', 'この履歴を削除', function () {
         setUndo(history.slice());
-        history.splice(idx, 1); saveHistory(history); renderHistory();
+        history.splice(history.indexOf(item), 1); saveHistory(history); renderHistory();
         toast('削除しました（元に戻せます）');
       });
       li.appendChild(actions);
@@ -172,6 +180,17 @@
   }
   if (historyEl) {
     renderHistory();
+    var searchInput = historyEl.querySelector('[data-hist-search]');
+    if (searchInput) searchInput.addEventListener('input', function () {
+      historyQuery = searchInput.value;
+      renderHistory();
+    });
+    var searchClear = historyEl.querySelector('[data-hist-search-clear]');
+    if (searchClear) searchClear.addEventListener('click', function () {
+      historyQuery = '';
+      if (searchInput) searchInput.value = '';
+      renderHistory();
+    });
     historyEl.querySelector('[data-hist="clear"]').addEventListener('click', function () {
       if (!history.length) { toast('履歴がありません'); return; }
       setUndo(history.slice());
@@ -213,6 +232,9 @@
     var previewEl = root.querySelector('.preview');
     var resultEl = root.querySelector('.result');
     var fractionEl = root.querySelector('.fraction');
+    var kansujiEl = root.querySelector('.kansuji');
+    var receiptBtn = root.querySelector('[data-receipt]');
+    var lastReceipt = null;
     var expr = '';
     var ans = null;        // rational (basic) or float (scientific)
     var memory = null;
@@ -247,6 +269,17 @@
     }
     function showResult(text, isError) {
       resultEl.textContent = text;
+      lastReceipt = null;
+      if (kansujiEl) {
+        var k = null;
+        if (!isError && settings.kansuji) {
+          try { k = E.kansujiText(text); } catch (e) { k = null; }
+        }
+        kansujiEl.hidden = !k;
+        kansujiEl.textContent = k ? '漢数字：' + k.kanji + '（大字：' + k.daiji + '）' : '';
+        if (k) lastReceipt = k.receipt;
+      }
+      if (receiptBtn) receiptBtn.hidden = !lastReceipt;
       resultEl.className = 'result' + (isError ? ' error' :
         text.length > 22 ? ' xlong' : text.length > 14 ? ' long' : '');
     }
@@ -459,6 +492,78 @@
       if (!toShare || /税込|税抜/.test(toShare)) { toast('共有できる式がありません'); return; }
       var url = location.origin + location.pathname + '?expr=' + encodeURIComponent(toShare);
       copyText(url, '共有リンクをコピーしました');
+    });
+
+    if (receiptBtn) receiptBtn.addEventListener('click', function () {
+      if (lastReceipt) copyText(lastReceipt, '領収書の金額をコピーしました');
+    });
+
+    /* Voice input (ja-JP). Unsupported browsers get a clear fallback. */
+    var voiceBtn = root.querySelector('[data-voice]');
+    if (voiceBtn) {
+      var SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        voiceBtn.disabled = true;
+        voiceBtn.textContent = '音声入力（未対応）';
+        voiceBtn.title = 'このブラウザでは音声入力に対応していません';
+      } else {
+        voiceBtn.addEventListener('click', function () {
+          try {
+            var rec = new SpeechRec();
+            rec.lang = 'ja-JP';
+            rec.interimResults = false;
+            rec.maxAlternatives = 1;
+            voiceBtn.textContent = '聞いています…';
+            rec.onresult = function (ev) {
+              var transcript = ev.results[0][0].transcript;
+              try {
+                expr = E.parseVoiceExpression(transcript);
+                justEvaluated = false; lastLabel = '';
+                render();
+                toast('「' + transcript + '」と聞き取りました');
+              } catch (e) { toast(e.message); }
+            };
+            rec.onerror = function () { toast('音声入力できませんでした'); };
+            rec.onend = function () { voiceBtn.textContent = '音声入力'; };
+            rec.start();
+          } catch (e) {
+            voiceBtn.textContent = '音声入力';
+            toast('音声入力できませんでした');
+          }
+        });
+      }
+    }
+
+    /* Result card PNG (generated locally on a canvas; no upload). */
+    var cardBtn = root.querySelector('[data-card]');
+    if (cardBtn) cardBtn.addEventListener('click', function () {
+      try {
+        var canvas = document.createElement('canvas');
+        canvas.width = 800; canvas.height = 500;
+        var ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#0a2e33'; ctx.fillRect(0, 0, 800, 500);
+        ctx.fillStyle = '#61d095'; ctx.fillRect(0, 0, 800, 14);
+        ctx.fillStyle = '#a5d0d4';
+        ctx.font = '28px sans-serif'; ctx.textAlign = 'center';
+        var exprText = justEvaluated && lastLabel ? lastLabel : displayExpr(expr);
+        ctx.fillText(exprText || '電卓', 400, 130, 720);
+        ctx.fillStyle = '#e6f4f4';
+        var resultText = resultEl.textContent;
+        ctx.font = 'bold ' + (resultText.length > 14 ? 52 : 84) + 'px sans-serif';
+        ctx.fillText(resultText, 400, 260, 720);
+        try {
+          var k2 = E.kansujiText(resultText);
+          ctx.fillStyle = '#a5d0d4'; ctx.font = '30px sans-serif';
+          ctx.fillText(k2.kanji, 400, 340, 720);
+        } catch (e) {}
+        ctx.fillStyle = '#61d095'; ctx.font = '26px sans-serif';
+        ctx.fillText('電卓・計算サイト', 400, 440);
+        var a = document.createElement('a');
+        a.href = canvas.toDataURL('image/png');
+        a.download = 'keisan-result.png';
+        document.body.appendChild(a); a.click(); a.remove();
+        toast('結果カードを保存しました');
+      } catch (e) { toast('画像を作れませんでした'); }
     });
 
     onReuse = function (item) {
@@ -711,6 +816,23 @@
         try {
           var r = E.ageCalc(birth, baseEl.value);
           setAnswerIn(tool, '満' + r.years + '歳' + r.months + 'か月' + r.days + '日', '');
+          var school = E.schoolYears(birth, baseEl.value);
+          var schoolUl = tool.querySelector('[data-school-rows]');
+          if (schoolUl) {
+            schoolUl.innerHTML = '';
+            [
+              ['現在の学年（目安）', school.current],
+              ['小学校', school.elementaryEntry + '年4月入学〜' + school.elementaryGrad + '年3月卒業'],
+              ['中学校', school.juniorEntry + '年4月入学〜' + school.juniorGrad + '年3月卒業'],
+              ['高校', school.highEntry + '年4月入学〜' + school.highGrad + '年3月卒業'],
+              ['大学（4年制・目安）', school.universityEntry + '年4月入学〜' + school.universityGrad + '年3月卒業'],
+            ].forEach(function (row) {
+              var li = document.createElement('li');
+              var sp = document.createElement('span'); sp.textContent = row[0];
+              var bb = document.createElement('b'); bb.textContent = row[1];
+              li.appendChild(sp); li.appendChild(bb); schoolUl.appendChild(li);
+            });
+          }
           setRowsIn(tool, [
             ['生まれてからの日数', E.formatFloat(r.daysLived) + '日'],
             ['次の誕生日', r.nextBirthday.replace(/-/g, '/')],
@@ -896,6 +1018,37 @@
       });
     }
 
+    if (kind === 'otsuri') {
+      var lastOtsuriLine = '';
+      watch(['otsuri-total', 'otsuri-paid'], function () {
+        var total = num('otsuri-total'), paid = num('otsuri-paid');
+        if (total === null || paid === null) {
+          setAnswerIn(tool, '金額を入力してください', ''); setRowsIn(tool, []);
+          lastOtsuriLine = ''; return;
+        }
+        try {
+          var r = E.otsuriCalc(total, paid);
+          lastOtsuriLine = E.formatFloat(r.change) + '円のお返しです';
+          setAnswerIn(tool, 'お釣り ' + yen(r.change), lastOtsuriLine);
+          var rows = r.breakdown.map(function (b) {
+            return [E.formatFloat(b.denom) + '円' + (b.denom >= 1000 ? '札' : '玉'),
+              b.count + (b.denom >= 1000 ? '枚' : '枚')];
+          });
+          if (!rows.length) rows = [['お釣り', 'なし（ちょうどです）']];
+          rows.push(['合計', yen(total)], ['お預かり', yen(paid)]);
+          setRowsIn(tool, rows);
+        } catch (e) {
+          setAnswerIn(tool, e.message, '', true); setRowsIn(tool, []);
+          lastOtsuriLine = '';
+        }
+      });
+      var copyOtsuri = tool.querySelector('[data-copy-otsuri]');
+      if (copyOtsuri) copyOtsuri.addEventListener('click', function () {
+        if (lastOtsuriLine) copyText(lastOtsuriLine, '声かけ文をコピーしました');
+        else toast('先に金額を入力してください');
+      });
+    }
+
     var copyAnswer = tool.querySelector('[data-copy-answer]');
     if (copyAnswer) copyAnswer.addEventListener('click', function () {
       copyText(tool.querySelector('.answer .main').textContent);
@@ -905,7 +1058,7 @@
   /* ---------- PWA: offline cache (https / localhost only) ---------- */
   if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
     try {
-      var inSubdir = /\/(keisanki|shohizei|kansu|nissu|percent|nenrei|waribiki|jikan|gasoline|jikyu|taishibou|warikan)\//.test(location.pathname);
+      var inSubdir = /\/(keisanki|shohizei|kansu|nissu|percent|nenrei|waribiki|jikan|gasoline|jikyu|taishibou|warikan|otsuri)\//.test(location.pathname);
       navigator.serviceWorker.register(inSubdir ? '../sw.js' : 'sw.js').catch(function () {});
     } catch (e) {}
   }

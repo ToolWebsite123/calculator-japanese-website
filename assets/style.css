@@ -225,3 +225,13 @@ footer.site a{color:var(--muted)}
   nav.tools a{white-space:nowrap;flex:0 0 auto}
 }
 @media (max-width:420px){.field-row.compact{grid-template-columns:1fr 1fr}}
+
+/* v6: kansuji display, history search */
+.kansuji{font-size:15px;color:var(--muted);margin-top:2px;word-break:break-all}
+.history-search{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-bottom:8px}
+.history-search input{flex:1;min-width:160px;font-size:14.5px;padding:7px 10px;
+  border:1px solid var(--border);border-radius:8px;background:var(--display-bg);color:var(--text)}
+.history-search button{border:1px solid var(--border);background:var(--key);color:var(--text);
+  border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer}
+.history-count{font-size:13px;color:var(--muted)}
+.tool-btn[disabled]{opacity:.55;cursor:not-allowed}

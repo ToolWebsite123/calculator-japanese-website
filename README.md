@@ -1,4 +1,4 @@
-# 電卓・計算サイト（開発版 v5）
+# 電卓・計算サイト（開発版 v6）
 
 Japanese calculator website, local static build. Brand name 「電卓・計算サイト」 is a
 working title only — **brand and domain are undecided** (owner decides later).
@@ -40,6 +40,7 @@ node tests/engine.test.js
 | `jikyu/index.html` | 時給計算 — hourly pay + target-hours reverse (no tax/手取り) |
 | `taishibou/index.html` | 体脂肪率計算 — US Navy estimate + BMI section (no medical advice) |
 | `warikan/index.html` | 割り勘計算 — split with 端数 unit + organizer adjustment, parts sum exact |
+| `otsuri/index.html` | お釣り計算 — change + fewest bills/coins breakdown + 声かけ文 copy |
 | `404.html` | Custom Japanese 404 (root-relative links) |
 | `favicon.ico` | Favicon matching icon.svg design |
 | `assets/engine.js` | Exact rational arithmetic + safe parser (no eval), tool math; Node-exportable for tests |
@@ -86,3 +87,16 @@ node tests/engine.test.js
   Added 時間/ガソリン代/時給/体脂肪率+BMI/割り勘 pages (13 tools total).
   Mobile nav is one swipeable row so the keypad still fits the first screen.
   Cloudflare Worker is dashboard-uploaded: GitHub push alone does not update it.
+
+## v6 unique batch (23 Dec 2026)
+
+- 漢数字・大字表示 toggle on calculator pages + 「金〇〇円也」領収書 copy
+  (integer yen results only).
+- お釣り計算 page (14 tools total).
+- History search (expression / result / memo) with count + clear.
+- 年齢 page: 学年・入学/卒業年 section （目安, Apr 1/2 cohort rule).
+- 結果カード画像PNG download (canvas, local only). QR share skipped:
+  no original QR encoder included (would need copied library code).
+- 音声入力 ja-JP (Web Speech API) with Japanese number-word parser;
+  unsupported browsers show 音声入力（未対応） disabled. Actual microphone
+  recognition not verified in headless testing.

@@ -1,6 +1,6 @@
-/* 電卓・計算サイト service worker — offline cache of the 13 pages + assets.
+/* 電卓・計算サイト service worker — offline cache of the 14 pages + assets.
    Activates only on https or localhost (registered from app.js). */
-var CACHE = 'dentaku-v6';
+var CACHE = 'dentaku-v7';
 var ASSETS = [
   './', 'index.html',
   'keisanki/', 'keisanki/index.html',
@@ -15,6 +15,7 @@ var ASSETS = [
   'jikyu/', 'jikyu/index.html',
   'taishibou/', 'taishibou/index.html',
   'warikan/', 'warikan/index.html',
+  'otsuri/', 'otsuri/index.html',
   '404.html', 'favicon.ico',
   'assets/style.css', 'assets/engine.js', 'assets/app.js', 'assets/icon.svg',
   'manifest.webmanifest'

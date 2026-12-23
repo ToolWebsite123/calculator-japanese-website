@@ -704,6 +704,238 @@
     return { perPerson, organizer, people };
   }
 
+  /* ---------- v6 unique batch: 漢数字 / お釣り / 学年 / 音声 / 履歴検索 ---------- */
+  const KANJI_DIGITS = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+  const DAIJI_DIGITS = ['零', '壱', '弐', '参', '肆', '伍', '陸', '漆', '捌', '玖'];
+  const KANJI_SMALL = ['', '十', '百', '千'];
+  const DAIJI_SMALL = ['', '拾', '佰', '仟'];
+  const KANJI_BIG = ['', '万', '億', '兆', '京'];
+  const DAIJI_BIG = ['', '萬', '億', '兆', '京'];
+
+  function kansujiGroup(group, digits, small, omitOne) {
+    let out = '';
+    for (let pos = 3; pos >= 0; pos--) {
+      const d = Math.floor(group / Math.pow(10, pos)) % 10;
+      if (!d) continue;
+      if (!(omitOne && d === 1 && pos > 0)) out += digits[d];
+      out += small[pos];
+    }
+    return out;
+  }
+  function kansujiInteger(absBigInt, digits, small, big, omitOne) {
+    if (absBigInt === 0n) return digits[0];
+    const groups = [];
+    let rest = absBigInt;
+    while (rest > 0n) { groups.push(Number(rest % 10000n)); rest /= 10000n; }
+    if (groups.length > big.length) throw new CalcError('大きな数は漢数字で表示できません');
+    let out = '';
+    for (let i = groups.length - 1; i >= 0; i--) {
+      if (!groups[i]) continue;
+      out += kansujiGroup(groups[i], digits, small, omitOne) + big[i];
+    }
+    return out;
+  }
+  /* Result text (e.g. "1,234.5", "-7") -> {kanji, daiji, receipt}.
+     receipt is the 領収書 form 金〇〇円也, only for non-negative integers.
+     Decimals are read digit-by-digit after 点. */
+  function kansujiText(input) {
+    const s = String(input == null ? '' : input).replace(/,/g, '').trim();
+    if (!/^[+-]?(\d+\.?\d*|\.\d+)$/.test(s)) throw new CalcError('漢数字で表示できません');
+    const neg = s.startsWith('-');
+    const body = s.replace(/^[+-]/, '');
+    const [intPart, fracPart = ''] = body.split('.');
+    const intVal = BigInt(intPart || '0');
+    const frac = fracPart.replace(/0+$/, '');
+    function build(digits, small, big, omitOne) {
+      let out = kansujiInteger(intVal, digits, small, big, omitOne);
+      if (frac) out += '点' + frac.split('').map((c) => digits[Number(c)]).join('');
+      return (neg && (intVal !== 0n || frac) ? 'マイナス' : '') + out;
+    }
+    const kanji = build(KANJI_DIGITS, KANJI_SMALL, KANJI_BIG, true);
+    const daiji = build(DAIJI_DIGITS, DAIJI_SMALL, DAIJI_BIG, false);
+    const receipt = (!neg && !frac)
+      ? '金' + kansujiInteger(intVal, DAIJI_DIGITS, DAIJI_SMALL, DAIJI_BIG, false) + '円也'
+      : null;
+    return { kanji, daiji, receipt };
+  }
+
+  /* お釣り: fewest bills/coins (Japanese denominations). Integer yen only. */
+  function otsuriCalc(totalYen, paidYen) {
+    if (!Number.isFinite(totalYen) || !Number.isFinite(paidYen) ||
+        totalYen < 0 || paidYen < 0) {
+      throw new CalcError('金額を確認してください');
+    }
+    if (!Number.isInteger(totalYen) || !Number.isInteger(paidYen)) {
+      throw new CalcError('金額は1円単位で入力してください');
+    }
+    if (paidYen < totalYen) throw new CalcError('お預かり金額が不足しています');
+    let change = paidYen - totalYen;
+    const breakdown = [];
+    for (const denom of [10000, 5000, 1000, 500, 100, 50, 10, 5, 1]) {
+      const count = Math.floor(change / denom);
+      if (count) breakdown.push({ denom, count });
+      change -= denom * count;
+    }
+    return { change: paidYen - totalYen, breakdown };
+  }
+
+  /* 学年・入学/卒業年. Cohort rule: born Apr 2 – next Apr 1 enter together;
+     Apr 1 births (早生まれ) enter with the older cohort. */
+  function schoolYears(birthStr, todayStr) {
+    const birth = parseDate(birthStr);
+    const today = parseDate(todayStr);
+    const m = birth.getUTCMonth() + 1, d = birth.getUTCDate();
+    const elementaryEntry = birth.getUTCFullYear() +
+      ((m < 4 || (m === 4 && d === 1)) ? 6 : 7);
+    const schoolYear = today.getUTCMonth() + 1 >= 4
+      ? today.getUTCFullYear() : today.getUTCFullYear() - 1;
+    const n = schoolYear - elementaryEntry + 1;
+    let current;
+    if (n < 1) current = '未就学（入学前）';
+    else if (n <= 6) current = '小学' + n + '年生';
+    else if (n <= 9) current = '中学' + (n - 6) + '年生';
+    else if (n <= 12) current = '高校' + (n - 9) + '年生';
+    else if (n <= 16) current = '大学' + (n - 12) + '年生';
+    else current = '大学卒業後';
+    return {
+      elementaryEntry,
+      elementaryGrad: elementaryEntry + 6,
+      juniorEntry: elementaryEntry + 6,
+      juniorGrad: elementaryEntry + 9,
+      highEntry: elementaryEntry + 9,
+      highGrad: elementaryEntry + 12,
+      universityEntry: elementaryEntry + 12,
+      universityGrad: elementaryEntry + 16,
+      current,
+    };
+  }
+
+  /* History search: match expression, result or memo (case-insensitive). */
+  function filterHistory(list, query) {
+    const q = String(query || '').trim().toLowerCase();
+    if (!q) return list.slice();
+    return list.filter((h) =>
+      [h.expr, h.result, h.memo].some((v) =>
+        String(v || '').toLowerCase().includes(q)));
+  }
+
+  /* ---------- 音声入力 parser (ja-JP transcript -> expression) ---------- */
+  const VOICE_WORDS = [
+    ['いち', 1], ['に', 2], ['さん', 3], ['よん', 4], ['し', 4], ['ご', 5],
+    ['ろく', 6], ['なな', 7], ['しち', 7], ['はち', 8], ['きゅう', 9], ['く', 9],
+    ['れい', 0], ['ゼロ', 0],
+  ];
+  const VOICE_SMALL = [
+    ['じゅう', 10], ['ひゃく', 100], ['びゃく', 100], ['ぴゃく', 100],
+    ['せん', 1000], ['ぜん', 1000],
+  ];
+  const VOICE_BIG = [['まん', 10000], ['おく', 100000000], ['ちょう', 1000000000000]];
+  const KANJI_NUM = { 零: 0, 一: 1, 二: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9 };
+  const KANJI_SMALL_V = { 十: 10, 百: 100, 千: 1000 };
+  const KANJI_BIG_V = { 万: 10000, 億: 100000000, 兆: 1000000000000 };
+
+  function japaneseNumberValue(tokens) {
+    /* tokens: [{v, kind: 'digit'|'small'|'big'}] -> number */
+    let total = 0, section = 0, pending = null;
+    for (const t of tokens) {
+      if (t.kind === 'digit') {
+        if (pending !== null) throw new CalcError('聞き取れませんでした');
+        pending = t.v;
+      } else if (t.kind === 'small') {
+        section += (pending === null ? 1 : pending) * t.v;
+        pending = null;
+      } else {
+        section += pending === null ? 0 : pending;
+        if (section === 0) section = 1;
+        total += section * t.v;
+        section = 0; pending = null;
+      }
+    }
+    return total + section + (pending === null ? 0 : pending);
+  }
+  function scanJapaneseNumber(s, start) {
+    const tokens = [];
+    let i = start;
+    let decimalDigits = null;
+    while (i < s.length) {
+      const rest = s.slice(i);
+      if (rest.startsWith('てん') || rest.startsWith('点')) {
+        if (decimalDigits !== null) break;
+        decimalDigits = '';
+        i += rest.startsWith('てん') ? 2 : 1;
+        continue;
+      }
+      let matched = null;
+      const wordLists = [
+        [VOICE_BIG, 'big'], [VOICE_SMALL, 'small'], [VOICE_WORDS, 'digit'],
+      ];
+      for (const [list, kind] of wordLists) {
+        for (const [word, v] of list) {
+          if (rest.startsWith(word) && (!matched || word.length > matched.word.length)) {
+            matched = { word, v, kind };
+          }
+        }
+      }
+      const c = s[i];
+      if (!matched && c in KANJI_NUM) matched = { word: c, v: KANJI_NUM[c], kind: 'digit' };
+      if (!matched && c in KANJI_SMALL_V) matched = { word: c, v: KANJI_SMALL_V[c], kind: 'small' };
+      if (!matched && c in KANJI_BIG_V) matched = { word: c, v: KANJI_BIG_V[c], kind: 'big' };
+      if (!matched) break;
+      if (decimalDigits !== null) {
+        if (matched.kind !== 'digit') break;
+        decimalDigits += String(matched.v);
+      } else {
+        tokens.push(matched);
+      }
+      i += matched.word.length;
+    }
+    if (!tokens.length && decimalDigits === null) return null;
+    const intVal = tokens.length ? japaneseNumberValue(tokens) : 0;
+    const text = decimalDigits ? intVal + '.' + decimalDigits : String(intVal);
+    return { text, next: i };
+  }
+  /* "さんじゅうごかけるじゅうに" -> "35*12", "200円たす10パーセント" -> "200+10%" */
+  function parseVoiceExpression(transcript) {
+    let s = String(transcript == null ? '' : transcript)
+      .replace(/[０-９．]/g, (c) => '0123456789.'['０１２３４５６７８９．'.indexOf(c)])
+      .replace(/[\s　]/g, '');
+    const ops = [
+      ['開きかっこ', '('], ['閉じかっこ', ')'], ['かっこ', '('],
+      ['パーセント', '%'], ['パーセンテージ', '%'],
+      ['たす', '+'], ['足す', '+'], ['プラス', '+'], ['＋', '+'],
+      ['ひく', '-'], ['引く', '-'], ['マイナス', '-'], ['−', '-'], ['－', '-'],
+      ['かける', '*'], ['掛ける', '*'], ['×', '*'],
+      ['わる', '/'], ['割る', '/'], ['÷', '/'],
+      ['イコール', ''], ['は', ''], ['円', ''], ['＝', ''], ['=', ''],
+    ];
+    /* Replace operators with sentinels first so number scanning cannot
+       swallow operator words (e.g. し in たして is not used; かける etc.). */
+    const sentinel = [];
+    for (const [word, sym] of ops) {
+      s = s.split(word).join('\u0001' + sentinel.push(sym) + '\u0002');
+    }
+    let out = '';
+    let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (c === '\u0001') {
+        const end = s.indexOf('\u0002', i);
+        out += sentinel[Number(s.slice(i + 1, end)) - 1];
+        i = end + 1;
+      } else if (/[0-9.+\-*/%()]/.test(c)) {
+        out += c; i++;
+      } else {
+        const scanned = scanJapaneseNumber(s, i);
+        if (!scanned) throw new CalcError('聞き取れませんでした');
+        out += scanned.text;
+        i = scanned.next;
+      }
+    }
+    if (!out) throw new CalcError('聞き取れませんでした');
+    return out;
+  }
+
+
   const api = {
     CalcError, rat, ratFromString, R, formatRational, formatFloat,
     evaluateExpression, evaluateScientific, calcTax, taxKey, taxKeyRounded,
@@ -712,6 +944,7 @@
     evaluateScientificDetailed, timeCalc, timeConvert, workTimeCalc,
     formatDuration, gasolineCalc, fuelEfficiencyCalc, hourlyCalc,
     hourlyReverseCalc, bmiCalc, bodyFatCalc, warikanCalc,
+    kansujiText, otsuriCalc, schoolYears, filterHistory, parseVoiceExpression,
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   global.CalcEngine = api;

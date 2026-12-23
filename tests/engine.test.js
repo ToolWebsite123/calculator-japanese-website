@@ -184,5 +184,72 @@ eq('warikan one person', E.warikanCalc(5000, 1, 100, 0).organizer, 5000);
 throwsMsg('warikan zero people', () => E.warikanCalc(10000, 0, 100, 0), '金額と人数を確認してください');
 throwsMsg('warikan unit too big', () => E.warikanCalc(1000, 3, 1000, 0), '端数の単位が大きすぎます');
 
+// v6: 漢数字・大字・領収書
+eq('kansuji 0', E.kansujiText('0'), { kanji: '零', daiji: '零', receipt: '金零円也' });
+eq('kansuji 1', E.kansujiText('1').kanji, '一');
+eq('kansuji 10', E.kansujiText('10'), { kanji: '十', daiji: '壱拾', receipt: '金壱拾円也' });
+eq('kansuji 11', E.kansujiText('11').kanji, '十一');
+eq('kansuji 100', E.kansujiText('100').kanji, '百');
+eq('kansuji 101', E.kansujiText('101').daiji, '壱佰壱');
+eq('kansuji 1000', E.kansujiText('1000').kanji, '千');
+eq('kansuji 10000', E.kansujiText('10000'), { kanji: '一万', daiji: '壱萬', receipt: '金壱萬円也' });
+eq('kansuji 12345678', E.kansujiText('12,345,678').kanji, '千二百三十四万五千六百七十八');
+eq('kansuji 12345678 daiji', E.kansujiText('12345678').daiji, '壱仟弐佰参拾肆萬伍仟陸佰漆拾捌');
+eq('kansuji 100000000', E.kansujiText('100000000').kanji, '一億');
+eq('kansuji 2178 receipt', E.kansujiText('2178').receipt, '金弐仟壱佰漆拾捌円也');
+eq('kansuji negative', E.kansujiText('-7'), { kanji: 'マイナス七', daiji: 'マイナス漆', receipt: null });
+eq('kansuji decimal', E.kansujiText('1.5'), { kanji: '一点五', daiji: '壱点伍', receipt: null });
+eq('kansuji 10000000000000000 京', E.kansujiText('10000000000000000').kanji, '一京');
+throwsMsg('kansuji junk', () => E.kansujiText('abc'), '漢数字で表示できません');
+
+// v6: お釣り
+eq('otsuri 10000-3780', E.otsuriCalc(3780, 10000),
+  { change: 6220, breakdown: [
+    { denom: 5000, count: 1 }, { denom: 1000, count: 1 },
+    { denom: 100, count: 2 }, { denom: 10, count: 2 }] });
+eq('otsuri exact payment', E.otsuriCalc(1000, 1000), { change: 0, breakdown: [] });
+eq('otsuri breakdown sums', E.otsuriCalc(1, 10000).breakdown
+  .reduce((s, b) => s + b.denom * b.count, 0), 9999);
+throwsMsg('otsuri insufficient', () => E.otsuriCalc(1000, 500), 'お預かり金額が不足しています');
+throwsMsg('otsuri decimal yen', () => E.otsuriCalc(100.5, 1000), '金額は1円単位で入力してください');
+throwsMsg('otsuri negative', () => E.otsuriCalc(-1, 1000), '金額を確認してください');
+
+// v6: 学年 (Apr 1 / Apr 2 boundary)
+eq('school Apr1 birth enters with older cohort',
+  E.schoolYears('2019-04-01', '2026-12-23').elementaryEntry, 2025);
+eq('school Apr2 birth enters next year',
+  E.schoolYears('2019-04-02', '2026-12-23').elementaryEntry, 2026);
+eq('school Jan birth', E.schoolYears('2020-01-15', '2026-12-23').elementaryEntry, 2026);
+eq('school current grade', E.schoolYears('2019-04-02', '2026-12-23').current, '小学1年生');
+eq('school junior high', E.schoolYears('2013-06-01', '2026-12-23').current, '中学1年生');
+eq('school stages', E.schoolYears('2019-04-02', '2026-12-23'),
+  { elementaryEntry: 2026, elementaryGrad: 2032, juniorEntry: 2032, juniorGrad: 2035,
+    highEntry: 2035, highGrad: 2038, universityEntry: 2038, universityGrad: 2042,
+    current: '小学1年生' });
+eq('school before entry', E.schoolYears('2023-05-01', '2026-12-23').current, '未就学（入学前）');
+
+// v6: history search
+const histSample = [
+  { expr: '1980 税込', result: '2,178', memo: '家賃' },
+  { expr: '200+10%', result: '220', memo: '' },
+  { expr: '50+2,178', result: '2,228', memo: '食費' },
+];
+eq('history search memo', E.filterHistory(histSample, '家賃').length, 1);
+eq('history search result', E.filterHistory(histSample, '220').length, 1);
+eq('history search expr', E.filterHistory(histSample, '税込').length, 1);
+eq('history search empty = all', E.filterHistory(histSample, '').length, 3);
+eq('history search no match', E.filterHistory(histSample, 'xyz').length, 0);
+
+// v6: 音声入力 parser
+eq('voice 35x12 words', E.parseVoiceExpression('さんじゅうごかけるじゅうに'), '35*12');
+eq('voice 120+30 words', E.parseVoiceExpression('ひゃくにじゅうたすさんじゅう'), '120+30');
+eq('voice kanji 千二百円', E.parseVoiceExpression('千二百円'), '1200');
+eq('voice digits + word op', E.parseVoiceExpression('35かける12'), '35*12');
+eq('voice decimal', E.parseVoiceExpression('いちてんごたすに'), '1.5+2');
+eq('voice percent', E.parseVoiceExpression('200円たす10パーセント'), '200+10%');
+eq('voice man', E.parseVoiceExpression('にまんさんぜんひくごひゃく'), '23000-500');
+eq('voice evaluates', ev(E.parseVoiceExpression('さんじゅうごかけるじゅうに')), '420');
+throwsMsg('voice junk', () => E.parseVoiceExpression('こんにちは'), '聞き取れませんでした');
+
 console.log('\n' + pass + ' passed, ' + fail + ' failed, ' + (pass + fail) + ' total');
 process.exit(fail ? 1 : 0);
